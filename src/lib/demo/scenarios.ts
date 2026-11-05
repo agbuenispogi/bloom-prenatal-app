@@ -46,7 +46,7 @@ function base(now: Date, extra: Partial<EngineInput> & { breakfastSkipped?: bool
       bedtimeDefault: "01:00", ironSpacingMin: 120, anmumDeadline: "21:00", lateGraceMin: 15,
       nagAfterMin: 15, escalateAfterMin: 30, mealLeadMin: 30, shiftPrepMin: 30,
     },
-    medications, rules,
+    medications: extra.medications ?? medications, rules: extra.rules ?? rules,
     shift: { start: "14:00", end: "24:00" },
     careDay: { date: extra.date ?? TUE, breakfastSkipped: extra.breakfastSkipped ?? false, bedtimeAt: extra.bedtimeAt ?? null },
     meals: extra.meals ?? [],
@@ -63,6 +63,22 @@ export const SCENARIOS = {
   overdue: { label: "Caltrate overdue", input: () => base(at(TUE, "13:25"), { breakfastSkipped: true, meals: [ate("lunch", at(TUE, "11:42"))], doses: [taken(R.gavL, at(TUE, "11:12"))] }) },
   afternoon: { label: "Afternoon, dinner next", input: () => base(at(TUE, "15:10"), { breakfastSkipped: true, ...lunchDone }) },
   night: { label: "After midnight, bedtime", input: () => base(at(WED, "00:20"), { breakfastSkipped: true, meals: [...lunchDone.meals, ate("dinner", at(TUE, "19:30"), at(TUE, "19:30"))], doses: [...lunchDone.doses, taken(R.iron, at(TUE, "17:05")), taken(R.folic, at(TUE, "17:06")), taken(R.gavD, at(TUE, "19:00")), { ruleId: R.calD, occurrence: 1, status: "skipped", takenAt: null, snoozedUntil: null, reason: "felt full" }, taken(R.anmum, at(TUE, "16:00"))] }) },
+  // Her real setup from November: Gaviscon also as needed, plus a daily vitamin. Long any-time notes must wrap.
+  anytime: {
+    label: "Evening, several any-time items",
+    input: () =>
+      base(at(TUE, "21:30"), {
+        breakfastSkipped: true,
+        medications: [...medications, { id: id(6), slug: "obamin", name: "Multi Vitamins Obamin", doseLabel: "1 tablet", color: "oat", spacingClass: null, active: true }],
+        rules: [
+          ...rules,
+          rule({ id: id(20), medicationId: M.gav, slug: "gaviscon-as-needed", label: "as needed", ruleType: "daily_count", minPerDay: 1, maxPerDay: 4, deadline: "21:00", sort: 12 }),
+          rule({ id: id(21), medicationId: id(6), slug: "obamin-daily", label: "once a day", ruleType: "daily_count", minPerDay: 1, maxPerDay: 1, deadline: "21:00", sort: 13 }),
+        ],
+        meals: [...lunchDone.meals],
+        doses: [...lunchDone.doses],
+      }),
+  },
   anmum: { label: "9:30 PM, no Anmum yet", input: () => base(at(TUE, "21:30"), { breakfastSkipped: true, meals: [...lunchDone.meals, ate("dinner", at(TUE, "18:00"), at(TUE, "18:00"))], doses: [...lunchDone.doses, taken(R.iron, at(TUE, "17:00")), taken(R.folic, at(TUE, "17:01")), taken(R.gavD, at(TUE, "17:30")), taken(R.calD, at(TUE, "19:10"))] }) },
   done: { label: "All done", input: () => base(at(WED, "01:30"), { breakfastSkipped: true, bedtimeAt: at(WED, "01:10"), meals: [...lunchDone.meals, ate("dinner", at(TUE, "18:00"), at(TUE, "18:00"))], doses: [...lunchDone.doses, taken(R.iron, at(TUE, "17:00")), taken(R.folic, at(TUE, "17:01")), taken(R.gavD, at(TUE, "17:30")), taken(R.calD, at(TUE, "19:10")), taken(R.anmum, at(TUE, "15:00")), taken(R.anmum, at(TUE, "22:00"), 2), taken(R.bed, at(WED, "01:12"))] }) },
 } as const;

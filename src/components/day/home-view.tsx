@@ -79,7 +79,7 @@ export function HomeView({
 
       </header>
 
-      <div className="grid gap-7 md:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] md:items-start md:gap-10 md:px-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-7 md:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] md:items-start md:gap-10 md:px-6">
         <div className="px-3 md:sticky md:top-6 md:px-0">
           <NextUpCard
             key={shown.key}

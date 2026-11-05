@@ -27,7 +27,8 @@ export function ServingsStrip({ servings, canLog, run }: { servings: ServingView
             <div className="min-w-0 flex-1">
               <p className="font-medium leading-snug">{s.name}</p>
               <p className={`tnum text-[0.9375rem] ${s.needsReminder ? "text-ribbon" : "text-ink-soft"}`}>
-                {s.taken} of {range} today <span className="whitespace-nowrap">· {note}</span>
+                {s.taken} of {range} today
+                <span className="block">{note}</span>
               </p>
             </div>
             {canLog && s.canTakeMore ? (
