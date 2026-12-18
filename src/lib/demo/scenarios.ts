@@ -80,6 +80,16 @@ export const SCENARIOS = {
       }),
   },
   anmum: { label: "9:30 PM, no Anmum yet", input: () => base(at(TUE, "21:30"), { breakfastSkipped: true, meals: [...lunchDone.meals, ate("dinner", at(TUE, "18:00"), at(TUE, "18:00"))], doses: [...lunchDone.doses, taken(R.iron, at(TUE, "17:00")), taken(R.folic, at(TUE, "17:01")), taken(R.gavD, at(TUE, "17:30")), taken(R.calD, at(TUE, "19:10"))] }) },
+  // Blood sugar diary: lunch eaten at 12:31 on 18 Dec, the after-lunch check is due (see src/lib/demo/sugar.ts).
+  "sugar-due": {
+    label: "Sugar check due after lunch",
+    input: () =>
+      base(at("2026-12-18", "13:40"), {
+        date: "2026-12-18",
+        meals: [ate("breakfast", at("2026-12-18", "08:15")), ate("lunch", at("2026-12-18", "12:31"))],
+        doses: [taken(R.gavB, at("2026-12-18", "07:45")), taken(R.gavL, at("2026-12-18", "12:00")), taken(R.anmum, at("2026-12-18", "08:15")), taken(R.calL, at("2026-12-18", "13:31"))],
+      }),
+  },
   done: { label: "All done", input: () => base(at(WED, "01:30"), { breakfastSkipped: true, bedtimeAt: at(WED, "01:10"), meals: [...lunchDone.meals, ate("dinner", at(TUE, "18:00"), at(TUE, "18:00"))], doses: [...lunchDone.doses, taken(R.iron, at(TUE, "17:00")), taken(R.folic, at(TUE, "17:01")), taken(R.gavD, at(TUE, "17:30")), taken(R.calD, at(TUE, "19:10")), taken(R.anmum, at(TUE, "15:00")), taken(R.anmum, at(TUE, "22:00"), 2), taken(R.bed, at(WED, "01:12"))] }) },
 } as const;
 

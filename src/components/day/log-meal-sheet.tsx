@@ -167,7 +167,7 @@ export function LogMealSheet({
                 id={foodId}
                 value={food}
                 onChange={(e) => setFood(e.target.value.slice(0, 500))}
-                placeholder="Rice, sinigang, water"
+                placeholder="Type it, or tap a recent one"
                 autoComplete="off"
                 className="min-h-12 rounded-[12px] border border-rule bg-card px-4 text-base text-ink placeholder:text-ink-soft"
               />

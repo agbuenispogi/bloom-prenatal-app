@@ -13,5 +13,6 @@ export default async function HistoryDay({ params }: PageProps<"/history/[date]"
   if (date >= currentCareDate(household, now)) notFound();
   const supabase = await createClient();
   const day = await loadDay(supabase, household, profile, now, date);
-  return <DayPage card={dayCard(day.input, day.schedule, day.settings.dueDate)} rows={dayRows(day.input, day.schedule)} backHref="/history" />;
+  const sugar = day.settings.sugar.enabled ? { diary: day.diary, targets: day.settings.sugar, tz: household.tz } : null;
+  return <DayPage card={dayCard(day.input, day.schedule, day.settings.dueDate)} rows={dayRows(day.input, day.schedule)} backHref="/history" sugar={sugar} />;
 }

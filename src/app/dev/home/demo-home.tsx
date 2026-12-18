@@ -6,6 +6,8 @@ import { useDay } from "@/components/day/use-day";
 import { AppFrame } from "@/components/shell/app-frame";
 import type { EngineInput } from "@/lib/engine";
 import { DEMO_DUE_DATE, SCENARIOS, type ScenarioKey } from "@/lib/demo/scenarios";
+import { DEMO_TARGETS, DEMO_TODAY, SUGAR_SCENARIOS } from "@/lib/demo/sugar";
+import { useDemoReadings } from "../sugar/demo-sugar";
 import { applyAction } from "@/lib/view/apply";
 import type { DayAction, DayActionResult } from "@/lib/view/home";
 
@@ -24,9 +26,16 @@ export function DemoHome({ scenario, role, alarm = false }: { scenario: Scenario
     return { ok: true };
   }, []);
   const { view, run, toast, undo, dismiss } = useDay(input, opts, save);
+  // The sugar-due scenario shows the blood sugar diary on Today.
+  const withSugar = scenario === "sugar-due";
+  const today = useMemo(() => SUGAR_SCENARIOS.due.days().find((d) => d.careDate === DEMO_TODAY)!, []);
+  const demo = useDemoReadings(withSugar ? today.readings : [], DEMO_TODAY);
+  const sugar = withSugar
+    ? { targets: DEMO_TARGETS, diary: { ...today, readings: demo.readings }, recentFoods: ["Rice, sinigang, water", "Lemon Puff biscuit (2 pcs), Anmum Materna", "Fried bangus, white rice, water"], dayStart: "04:00", save: demo.save }
+    : null;
   return (
-    <AppFrame hrefPrefix="/dev">
-      <HomeView view={view} tz={input.settings.tz} run={run} toast={toast} onUndo={undo} onDismiss={dismiss} alarmNow={alarm} />
+    <AppFrame hrefPrefix="/dev" sugar={withSugar}>
+      <HomeView view={view} tz={input.settings.tz} run={run} toast={toast} onUndo={undo} onDismiss={dismiss} alarmNow={alarm} sugar={sugar} />
     </AppFrame>
   );
 }

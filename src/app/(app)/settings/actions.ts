@@ -268,3 +268,25 @@ export async function saveShareStreak(_prev: ActionState, form: FormData): Promi
     return failed(e);
   }
 }
+
+// Blood sugar diary: on/off and the targets from her OB. Off hides the Sugar tab, the Today row and sugar reminders.
+export async function saveSugarSettings(_prev: ActionState, form: FormData): Promise<ActionState> {
+  try {
+    const { household } = await requireMember();
+    const n = (k: string, min: number, max: number, label: string) =>
+      z.coerce.number({ message: `${label}: enter a number.` }).int(`${label}: use a whole number.`).min(min, `${label}: at least ${min}.`).max(max, `${label}: at most ${max}.`).parse(form.get(k));
+    const fasting = n("fastingMax", 40, 300, "Fasting target");
+    const postMeal = n("postMealMax", 40, 400, "After-meal target");
+    const band = n("aboveBand", 1, 200, "A little above");
+    const low = n("lowAlert", 20, 150, "Low alert");
+    const after = n("checkAfter", 15, 240, "Check after");
+    if (low >= Math.min(fasting, postMeal)) return { error: "The low alert should be below both targets." };
+    const on = checkbox(form.get("sugarEnabled"));
+    await mergeHouseholdSettings({ sugar_enabled: on, fasting_max: fasting, post_meal_max: postMeal, above_band: band, low_alert: low, check_after_minutes: after });
+    revalidatePath("/", "layout");
+    await replanQuietly(household.id);
+    return saved(on ? "Sugar targets saved." : "The sugar diary is off. Readings you logged are kept.");
+  } catch (e) {
+    return failed(e);
+  }
+}

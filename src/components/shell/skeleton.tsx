@@ -99,3 +99,20 @@ export function SettingsSkeleton() {
     </div>
   );
 }
+
+export function SugarSkeleton() {
+  return (
+    <div role="status" aria-label="Loading Sugar" className="mx-auto w-full max-w-[720px]">
+      <Header wide="w-28" />
+      <div className="px-4 sm:px-6">
+        <Bar className="h-12 w-full rounded-[12px]" />
+        <Bar className="mt-5 h-5 w-64" />
+        <div className="cloth mt-3 rounded-[16px] p-3">
+          {Array.from({ length: 7 }, (_, i) => (
+            <Bar key={i} className="mt-2 h-10 w-full first:mt-0" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

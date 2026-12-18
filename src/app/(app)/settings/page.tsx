@@ -23,6 +23,7 @@ export default async function Settings() {
         { href: "/settings/shifts", title: "Work shifts", detail: `${v.Your} weekly shifts and one-off changes.` },
         { href: "/settings/pregnancy", title: "Pregnancy", detail: due ?? `Add ${v.your} due date to see the week.` },
         { href: "/settings/notifications", title: "Reminders", detail: "Alarms, emails, nags and the morning summary." },
+        { href: "/settings/sugar", title: "Sugar targets", detail: s.sugar.enabled ? `Fasting at or below ${s.sugar.fastingMax}, after meals ${s.sugar.postMealMax} mg/dL` : "The blood sugar diary is off." },
         { href: "/onboarding", title: "Install & alarms", detail: "Add Bloom to the Home Screen and turn on alarms." },
         { href: "/settings/household", title: "Household", detail: `${household.name} · invites` },
       ]}

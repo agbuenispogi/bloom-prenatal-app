@@ -36,6 +36,9 @@ const loadMember = cache(async (): Promise<{ profile: Profile; household: Househ
   return household ? { profile: profile as Profile, household } : null;
 });
 
+// The member without redirecting (for the layout, which also wraps pages for people without a household).
+export const getMember = loadMember;
+
 export async function requireMember(): Promise<{ profile: Profile; household: Household }> {
   const user = await getAuthUser();
   if (!user) redirect("/login");
