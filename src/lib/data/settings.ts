@@ -23,7 +23,23 @@ const schema = z.object({
   caregiver_can_log: z.boolean().default(false),
   due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),
   share_streak: z.boolean().default(false),
+  // Blood sugar targets from her OB (mg/dL) and the check timing.
+  sugar_enabled: z.boolean().default(true),
+  fasting_max: z.number().int().min(40).max(300).default(95),
+  post_meal_max: z.number().int().min(40).max(400).default(140),
+  above_band: z.number().int().min(1).max(200).default(20),
+  low_alert: z.number().int().min(20).max(150).default(60),
+  check_after_minutes: z.number().int().min(15).max(240).default(60),
 });
+
+export interface SugarTargets {
+  enabled: boolean;
+  fastingMax: number;
+  postMealMax: number;
+  aboveBand: number;
+  lowAlert: number;
+  checkAfterMin: number;
+}
 
 export interface HouseholdSettings {
   engine: EngineSettings;
@@ -31,6 +47,7 @@ export interface HouseholdSettings {
   caregiverCanLog: boolean;
   dueDate: string | null;
   shareStreak: boolean; // publish the gentle streak line for Baby Snowflake (patient's choice, off by default)
+  sugar: SugarTargets;
 }
 
 export function parseHouseholdSettings(tz: string, raw: unknown): HouseholdSettings {
@@ -53,5 +70,13 @@ export function parseHouseholdSettings(tz: string, raw: unknown): HouseholdSetti
     caregiverCanLog: s.caregiver_can_log,
     dueDate: s.due_date,
     shareStreak: s.share_streak,
+    sugar: {
+      enabled: s.sugar_enabled,
+      fastingMax: s.fasting_max,
+      postMealMax: s.post_meal_max,
+      aboveBand: s.above_band,
+      lowAlert: s.low_alert,
+      checkAfterMin: s.check_after_minutes,
+    },
   };
 }

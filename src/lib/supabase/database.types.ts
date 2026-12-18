@@ -161,6 +161,68 @@ export type Database = {
           },
         ];
       };
+      glucose_readings: {
+        Row: {
+          care_day_id: string;
+          created_at: string;
+          household_id: string;
+          id: string;
+          kind: Database["bloom"]["Enums"]["glucose_kind"];
+          logged_by: string | null;
+          meal_log_id: string | null;
+          measured_at: string;
+          notes: string | null;
+          value_mgdl: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          care_day_id: string;
+          created_at?: string;
+          household_id: string;
+          id?: string;
+          kind: Database["bloom"]["Enums"]["glucose_kind"];
+          logged_by?: string | null;
+          meal_log_id?: string | null;
+          measured_at: string;
+          notes?: string | null;
+          value_mgdl: number;
+        };
+        Update: {
+          care_day_id?: string;
+          created_at?: string;
+          household_id?: string;
+          id?: string;
+          kind?: Database["bloom"]["Enums"]["glucose_kind"];
+          logged_by?: string | null;
+          meal_log_id?: string | null;
+          measured_at?: string;
+          notes?: string | null;
+          value_mgdl?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "glucose_readings_care_day_id_household_id_fkey";
+            columns: ["care_day_id", "household_id"];
+            isOneToOne: false;
+            referencedRelation: "care_days";
+            referencedColumns: ["id", "household_id"];
+          },
+          {
+            foreignKeyName: "glucose_readings_logged_by_fkey";
+            columns: ["logged_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "glucose_readings_meal_log_id_fkey";
+            columns: ["meal_log_id"];
+            isOneToOne: false;
+            referencedRelation: "meal_logs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       household_invites: {
         Row: {
           accepted_at: string | null;
@@ -246,6 +308,7 @@ export type Database = {
           care_day_id: string;
           created_at: string;
           eaten_at: string | null;
+          food: string | null;
           household_id: string;
           id: string;
           logged_by: string | null;
@@ -257,6 +320,7 @@ export type Database = {
           care_day_id: string;
           created_at?: string;
           eaten_at?: string | null;
+          food?: string | null;
           household_id: string;
           id?: string;
           logged_by?: string | null;
@@ -267,6 +331,7 @@ export type Database = {
           care_day_id?: string;
           created_at?: string;
           eaten_at?: string | null;
+          food?: string | null;
           household_id?: string;
           id?: string;
           logged_by?: string | null;
@@ -695,15 +760,24 @@ export type Database = {
         Args: { p_email: string; p_role: Database["bloom"]["Enums"]["profile_role"] };
         Returns: string;
       };
+      meal_in_household: { Args: { p_household: string; p_meal: string }; Returns: boolean };
       seed_household_defaults: { Args: { p_household: string }; Returns: undefined };
     };
     Enums: {
       dose_status: "pending" | "taken" | "skipped" | "snoozed" | "missed";
+      glucose_kind: "fasting" | "after_breakfast" | "after_lunch" | "after_dinner" | "other";
       meal_anchor: "breakfast" | "lunch" | "dinner" | "snack" | "bedtime";
       meal_type: "breakfast" | "lunch" | "dinner" | "snack";
       profile_role: "patient" | "caregiver";
       reminder_channel: "push" | "email";
-      reminder_kind: "due" | "nag" | "escalation" | "eat_nudge" | "anmum" | "summary";
+      reminder_kind:
+        | "due"
+        | "nag"
+        | "escalation"
+        | "eat_nudge"
+        | "anmum"
+        | "summary"
+        | "sugar_check";
       rule_type: "before_meal" | "after_meal" | "fixed_time" | "bedtime" | "daily_count";
       spacing_class: "iron" | "calcium" | "antacid";
     };
@@ -715,7 +789,7 @@ export type Database = {
 
 type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "bloom">];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
@@ -822,11 +896,12 @@ export const Constants = {
   bloom: {
     Enums: {
       dose_status: ["pending", "taken", "skipped", "snoozed", "missed"],
+      glucose_kind: ["fasting", "after_breakfast", "after_lunch", "after_dinner", "other"],
       meal_anchor: ["breakfast", "lunch", "dinner", "snack", "bedtime"],
       meal_type: ["breakfast", "lunch", "dinner", "snack"],
       profile_role: ["patient", "caregiver"],
       reminder_channel: ["push", "email"],
-      reminder_kind: ["due", "nag", "escalation", "eat_nudge", "anmum", "summary"],
+      reminder_kind: ["due", "nag", "escalation", "eat_nudge", "anmum", "summary", "sugar_check"],
       rule_type: ["before_meal", "after_meal", "fixed_time", "bedtime", "daily_count"],
       spacing_class: ["iron", "calcium", "antacid"],
     },

@@ -159,6 +159,83 @@ reset role;
 select pg_temp.check((select count(*) from bloom.reminders where dedupe_key = 'undo-test') = 0, 'its reminders go with it');
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
 
+-- 7b. Blood sugar diary: readings and food are household-scoped like meals and doses.
+select pg_temp.check((select (settings ->> 'post_meal_max')::int from bloom.households) = 140, 'sugar targets are seeded (post-meal 140)');
+select pg_temp.check((select (settings ->> 'sugar_enabled')::boolean from bloom.households), 'sugar diary is on by default');
+insert into bloom.meal_logs (household_id, care_day_id, type, eaten_at, food)
+  values (:'hh_a', :'cd_a', 'lunch', now(), 'Chicken, rice, water') returning id as meal_a \gset
+select set_config('bloom.meal_a', :'meal_a', false);
+insert into bloom.glucose_readings (household_id, care_day_id, kind, meal_log_id, value_mgdl, measured_at, logged_by)
+  values (:'hh_a', :'cd_a', 'after_lunch', :'meal_a', 205, now(), auth.uid());
+insert into bloom.glucose_readings (household_id, care_day_id, kind, value_mgdl, measured_at)
+  values (:'hh_a', :'cd_a', 'after_lunch', 150, now());
+select pg_temp.check((select count(*) from bloom.glucose_readings) = 2, 'she logs two readings of the same kind');
+select pg_temp.check((select food from bloom.meal_logs where id = :'meal_a') = 'Chicken, rice, water', 'she records what she ate');
+do $$ begin
+  update bloom.meal_logs set food = repeat('x', 501) where id = current_setting('bloom.meal_a')::uuid;
+  raise exception 'FAIL: food over 500 characters accepted';
+exception when check_violation then raise notice 'ok - food is at most 500 characters';
+end $$;
+do $$ begin
+  insert into bloom.glucose_readings (household_id, care_day_id, kind, value_mgdl, measured_at)
+    values (current_setting('bloom.hh_a')::uuid, current_setting('bloom.cd_a')::uuid, 'fasting', 700, now());
+  raise exception 'FAIL: 700 mg/dL accepted';
+exception when check_violation then raise notice 'ok - readings are 20-600 mg/dL';
+end $$;
+
+-- Another household's meal can't be attached to her reading.
+reset role;
+insert into bloom.care_days (household_id, date) values ('00000000-0000-0000-0000-0000000000bb', '2026-10-19') returning id as cd_b \gset
+insert into bloom.meal_logs (household_id, care_day_id, type, eaten_at) values ('00000000-0000-0000-0000-0000000000bb', :'cd_b', 'lunch', now()) returning id as meal_b \gset
+select set_config('bloom.meal_b', :'meal_b', false);
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+do $$ begin
+  insert into bloom.glucose_readings (household_id, care_day_id, kind, meal_log_id, value_mgdl, measured_at)
+    values (current_setting('bloom.hh_a')::uuid, current_setting('bloom.cd_a')::uuid, 'after_lunch', current_setting('bloom.meal_b')::uuid, 120, now());
+  raise exception 'FAIL: reading linked to another household''s meal';
+exception when insufficient_privilege then raise notice 'ok - a reading cannot point at another household''s meal';
+end $$;
+
+-- Eve sees and touches nothing of A.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000e');
+select pg_temp.check((select count(*) from bloom.glucose_readings) = 0, 'eve sees no readings from A');
+do $$ begin
+  insert into bloom.glucose_readings (household_id, care_day_id, kind, value_mgdl, measured_at)
+    values (current_setting('bloom.hh_a')::uuid, current_setting('bloom.cd_a')::uuid, 'fasting', 90, now());
+  raise exception 'FAIL: eve wrote a reading into A';
+exception when insufficient_privilege then raise notice 'ok - eve cannot write readings into A';
+end $$;
+delete from bloom.glucose_readings;
+update bloom.glucose_readings set value_mgdl = 99;
+
+-- The read-only caregiver sees her readings but can't write, change or delete them.
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select pg_temp.check((select count(*) from bloom.glucose_readings) = 2, 'caregiver reads her readings');
+do $$ begin
+  insert into bloom.glucose_readings (household_id, care_day_id, kind, value_mgdl, measured_at)
+    values (current_setting('bloom.hh_a')::uuid, current_setting('bloom.cd_a')::uuid, 'fasting', 90, now());
+  raise exception 'FAIL: read-only caregiver logged a reading';
+exception when insufficient_privilege then raise notice 'ok - read-only caregiver cannot log readings';
+end $$;
+update bloom.glucose_readings set value_mgdl = 99;
+delete from bloom.glucose_readings;
+
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select pg_temp.check((select count(*) from bloom.glucose_readings where value_mgdl in (205, 150)) = 2, 'others could not change or delete her readings');
+-- Edit, undo, and deleting a meal keeps the reading (unlinked).
+update bloom.glucose_readings set value_mgdl = 151, notes = 'after a walk' where value_mgdl = 150;
+select pg_temp.check((select count(*) from bloom.glucose_readings where value_mgdl = 151) = 1, 'she can correct a reading');
+delete from bloom.glucose_readings where value_mgdl = 151;
+select pg_temp.check((select count(*) from bloom.glucose_readings) = 1, 'she can undo a reading');
+delete from bloom.meal_logs where id = :'meal_a';
+select pg_temp.check((select meal_log_id from bloom.glucose_readings) is null, 'deleting the meal keeps the reading, unlinked');
+reset role;
+insert into bloom.reminders (household_id, kind, recipient_id, channel, due_at, dedupe_key)
+  values (current_setting('bloom.hh_a')::uuid, 'sugar_check', '00000000-0000-0000-0000-00000000000b', 'push', now() + interval '1 hour', 'sugar-test');
+select pg_temp.check((select count(*) from bloom.reminders where kind = 'sugar_check') = 1, 'the sugar_check reminder kind exists');
+delete from bloom.reminders where dedupe_key = 'sugar-test';
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+
 -- 8. Anonymous users see nothing.
 reset role;
 select set_config('request.jwt.claims', '', false);
