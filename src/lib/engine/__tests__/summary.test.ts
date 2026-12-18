@@ -22,22 +22,29 @@ const fullDay = (late = false) =>
   });
 
 describe("summarizeDay", () => {
-  it("a perfect day: 6 scheduled (breakfast Gaviscon excluded), all on time, Anmum met", () => {
+  it("a perfect day: only the 3 prenatal doses are scored (Gaviscon and Anmum are optional)", () => {
     const s = summarizeDay(buildDaySchedule(fullDay()));
-    expect(s).toMatchObject({ scheduled: 6, onTime: 6, late: 0, missed: 0, open: 0, adherencePct: 100, servingsMissed: false, clean: true });
+    expect(s).toMatchObject({ scheduled: 3, taken: 3, missed: 0, open: 0, adherencePct: 100, servingsMissed: false, clean: true });
     expect(s.servings[0]).toMatchObject({ name: "Anmum Materna", taken: 1, missed: false });
   });
 
-  it("late doses count as taken but not on time", () => {
+  it("a late dose counts as taken, in full", () => {
     const s = summarizeDay(buildDaySchedule(fullDay(true)));
-    expect(s).toMatchObject({ onTime: 5, late: 1, adherencePct: 83, clean: true });
+    expect(s).toMatchObject({ taken: 3, adherencePct: 100, clean: true });
+  });
+
+  it("missed Gaviscon and no Anmum don't lower the score", () => {
+    const input = fullDay();
+    input.doses = input.doses.filter((d) => !d.ruleId.startsWith("r-gav") && d.ruleId !== "r-anmum");
+    const s = summarizeDay(buildDaySchedule(input));
+    expect(s).toMatchObject({ scheduled: 3, taken: 3, missed: 0, adherencePct: 100, servingsMissed: true, clean: true });
   });
 
   it("missed doses and missing Anmum after the day ends", () => {
     const input = fullDay();
     input.doses = input.doses.filter((d) => d.ruleId !== "r-cal-d" && d.ruleId !== "r-anmum");
     const s = summarizeDay(buildDaySchedule(input));
-    expect(s).toMatchObject({ missed: 1, servingsMissed: true, clean: false });
+    expect(s).toMatchObject({ scheduled: 3, taken: 2, missed: 1, adherencePct: 67, servingsMissed: true, clean: false });
     expect(s.servings[0]).toMatchObject({ taken: 0, missed: true });
   });
 
@@ -49,7 +56,7 @@ describe("summarizeDay", () => {
 });
 
 describe("streak and note", () => {
-  const day = (clean: boolean, late = 0): DaySummary => ({ careDate: "x", scheduled: 6, onTime: 6 - late, late, skipped: 0, missed: clean ? 0 : 1, open: 0, adherencePct: 100, servings: [], servingsMissed: false, clean });
+  const day = (clean: boolean, skipped = 0): DaySummary => ({ careDate: "x", scheduled: 4, taken: clean ? 4 - skipped : 3, skipped, missed: clean ? 0 : 1, open: 0, adherencePct: 100, servings: [], servingsMissed: false, clean });
 
   it("counts consecutive clean days from the newest", () => {
     expect(streak([day(true), day(true), day(false), day(true)])).toBe(2);
@@ -58,7 +65,9 @@ describe("streak and note", () => {
 
   it("is always gentle", () => {
     expect(gentleNote(day(true), 3)).toMatch(/3 days in a row/);
-    expect(gentleNote(day(true, 1), 0)).toMatch(/Late still counts/);
+    expect(gentleNote(day(true), 0)).toBe("All prenatal meds taken. Well done.");
+    expect(gentleNote(day(true, 1), 0)).toMatch(/skipped/);
+    expect(gentleNote(day(true), 0)).not.toMatch(/late/i);
     expect(gentleNote(day(false), 0)).toMatch(/fresh page/);
     for (const n of [gentleNote(day(false), 0), gentleNote({ ...day(false), missed: 4, servingsMissed: true }, 0)]) {
       expect(n).not.toMatch(/fail|forgot|should|bad/i);

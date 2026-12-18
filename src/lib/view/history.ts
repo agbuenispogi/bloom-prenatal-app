@@ -53,21 +53,18 @@ export function dayRows(input: EngineInput, schedule: DaySchedule): TimelineRow[
   return toHomeView(input, schedule, { dueDate: null, role: "caregiver", canLog: false }).rows;
 }
 
-// What happened, in the list rows' voice: "6 on time · none late, skipped or missed".
+// What happened, in the list rows' voice: "All 4 prenatal meds taken", "3 of 4 prenatal meds taken · 1 missed".
 export function tally(card: DayCard): string {
   const s = card.summary;
-  const rest = [
-    s.late ? `${s.late} late` : null,
-    s.skipped ? `${s.skipped} skipped` : null,
-    s.missed ? `${s.missed} missed` : null,
-  ].filter(Boolean);
-  return `${s.onTime} on time · ${rest.length ? rest.join(" · ") : "none late, skipped or missed"}`;
+  const rest = [s.skipped ? `${s.skipped} skipped` : null, s.missed ? `${s.missed} missed` : null].filter(Boolean);
+  if (s.taken === s.scheduled) return `All ${s.scheduled} prenatal meds taken`;
+  return [`${s.taken} of ${s.scheduled} prenatal meds taken`, ...rest].join(" · ");
 }
 
-// The list-row form, short enough for one line at 390px: "All 6 on time", "5 of 6 on time · 1 late".
+// The list-row form, short enough for one line at 390px: "All 4 taken", "3 of 4 taken · 1 missed".
 export function shortTally(card: DayCard): string {
   const s = card.summary;
-  if (s.onTime === s.scheduled) return `All ${s.scheduled} on time`;
-  const rest = [s.late ? `${s.late} late` : null, s.skipped ? `${s.skipped} skipped` : null, s.missed ? `${s.missed} missed` : null].filter(Boolean);
-  return [`${s.onTime} of ${s.scheduled} on time`, ...rest].join(" · ");
+  if (s.taken === s.scheduled) return `All ${s.scheduled} taken`;
+  const rest = [s.skipped ? `${s.skipped} skipped` : null, s.missed ? `${s.missed} missed` : null].filter(Boolean);
+  return [`${s.taken} of ${s.scheduled} taken`, ...rest].join(" · ");
 }

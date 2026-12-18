@@ -10,13 +10,13 @@ export function DaySummaryBlock({ card }: { card: DayCard }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-5">
-        <AdherenceRing pct={s.adherencePct} size={88} label={`${s.adherencePct}% of doses on time`} />
+        <AdherenceRing pct={s.adherencePct} size={88} label={`${s.adherencePct}% of prenatal meds taken`} />
         <p className="min-w-0 font-serif text-xl leading-snug text-pretty">{card.note}</p>
       </div>
       <p className="tnum border-t border-rule pt-3 text-[1.0625rem]">{tally(card)}</p>
       {servingLines(s).map((l) => (
-        <p key={l.text} className={`text-[1.0625rem] ${l.missed ? "text-ribbon" : "text-ink"}`}>
-          {l.missed ? `${l.text} this day` : l.text}
+        <p key={l.text} className="text-[1.0625rem] text-ink-soft">
+          {l.text}
         </p>
       ))}
     </div>

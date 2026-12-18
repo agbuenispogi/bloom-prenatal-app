@@ -44,7 +44,7 @@ export function SummaryEmail({ summary: s, recipientName, appUrl }: { summary: S
                 <Row>
                   <Column style={{ width: 120, verticalAlign: "middle" }}>
                     <Text style={{ fontFamily: serif, fontSize: 44, lineHeight: "1", margin: 0, ...tnum }}>{`${s.pct}%`}</Text>
-                    <Text style={{ fontSize: 14, margin: "4px 0 0", color: soft }}>on time</Text>
+                    <Text style={{ fontSize: 14, margin: "4px 0 0", color: soft }}>prenatal meds taken</Text>
                   </Column>
                   <Column style={{ verticalAlign: "middle" }}>
                     <Text style={{ fontFamily: serif, fontSize: 20, lineHeight: "1.35", margin: 0 }}>{s.note}</Text>

@@ -95,7 +95,7 @@ test.describe("around the app", () => {
     await page.goto("/dev/home?s=caltrate");
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "History" }).click();
     await expect(page.getByRole("heading", { name: "Yesterday" })).toBeVisible();
-    await expect(page.getByRole("img", { name: /of doses on time/ })).toBeVisible();
+    await expect(page.getByRole("img", { name: /of prenatal meds taken/ }).first()).toBeVisible();
     await page.getByRole("link", { name: /Fri 16 Oct/ }).click();
     await expect(page.getByRole("heading", { name: "Friday, 16 October" })).toBeVisible();
     await expect(page.getByRole("listitem").filter({ hasText: "after dinner" }).filter({ hasText: "Caltrate" })).toContainText("Missed");

@@ -1,4 +1,4 @@
-// The adherence ring: on-time share in the accent on a hairline track.
+// The adherence ring: share of prenatal meds taken in the accent on a hairline track.
 export function AdherenceRing({ pct, size = 72, label }: { pct: number; size?: number; label: string }) {
   const r = 15.5;
   const c = 2 * Math.PI * r;

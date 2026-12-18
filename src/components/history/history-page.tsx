@@ -47,14 +47,14 @@ export function HistoryPage({ view, hrefFor, emailNote }: { view: HistoryView; h
                       -
                     </span>
                   ) : (
-                    <AdherenceRing pct={d.summary.adherencePct} size={44} label={`${d.summary.adherencePct}% on time`} />
+                    <AdherenceRing pct={d.summary.adherencePct} size={44} label={`${d.summary.adherencePct}% of prenatal meds taken`} />
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="block font-serif text-lg">{d.dateLabel}</span>
                     <span className="block text-[0.9375rem] text-ink-soft">
                       {d.empty
                         ? "Nothing logged"
-                        : [shortTally(d), d.summary.servingsMissed ? `no ${d.summary.servings.filter((x) => x.missed).map((x) => x.name).join(", ")}` : null].filter(Boolean).join(" · ")}
+                        : shortTally(d)}
                     </span>
                   </span>
                   <CaretRightIcon aria-hidden className="size-5 text-ink-soft" />

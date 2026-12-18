@@ -20,7 +20,7 @@ export interface SummaryPayload {
   longLabel: string;     // "Monday, 19 October"
   weekLabel: string | null;
   pct: number;
-  tally: string;         // "6 on time · none late, skipped or missed"
+  tally: string;         // "All 4 prenatal meds taken", "3 of 4 prenatal meds taken · 1 missed"
   note: string;          // the gentle note
   streak: number;
   servingLines: { text: string; missed: boolean }[]; // "Anmum Materna: 1 glass", one per any-time item

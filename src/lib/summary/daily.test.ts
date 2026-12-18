@@ -40,7 +40,7 @@ describe("buildSummary", () => {
   it("lists every dose and meal with actual times, and the Anmum count", () => {
     const s = buildSummary([day(TUE, WED, [taken("r-anmum", at(TUE, "15:00"))]), day(MON, TUE, [taken("r-anmum", at(MON, "15:00"))])], "2027-02-05");
     expect(s).toMatchObject({ careDate: TUE, longLabel: "Tuesday, 20 October", pct: 100, streak: 2, servingsMissed: false, servingLines: [{ text: "Anmum Materna: 1 glass", missed: false }] });
-    expect(s.tally).toBe("6 on time · none late, skipped or missed");
+    expect(s.tally).toBe("All 3 prenatal meds taken");
     expect(s.rows.map((r) => `${r.time} ${r.title} ${r.stateWord}`.trim())).toEqual([
       "Breakfast Skipped",
       "10:30 AM Gaviscon Taken",
