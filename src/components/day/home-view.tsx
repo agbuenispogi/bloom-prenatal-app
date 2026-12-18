@@ -167,6 +167,7 @@ export function HomeView({
               tz={tz}
               canLog={view.canLog}
               onLog={(kind) => readingSheet.current?.open({ kind })}
+              onOpen={openReading}
             />
           ) : null}
         </div>
