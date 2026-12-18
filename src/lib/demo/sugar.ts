@@ -78,6 +78,8 @@ export const SUGAR_SCENARIOS = {
     now: at("2026-12-18 21:30"),
     days: () => diary([...EARLIER.meals, ...REAL_MEALS, ["2026-12-18 19:40", "dinner", "Rice, chicken tinola, water"]], [...EARLIER.readings, ...REAL_READINGS, ["2026-12-18 13:35", "after_lunch", 158, "Walked after"]]),
   },
+  // Exactly what scripts/import-sugar-diary.sql puts in, to check Week and Trends against the paper diary.
+  diary: { label: "Her paper diary only", now: at("2026-12-18 13:00"), days: () => diary(REAL_MEALS, REAL_READINGS) },
   calm: { label: "A calm week", now: at("2026-12-18 13:00"), days: () => diary(CALM.meals.filter((m) => m[0] < "2026-12-18 12:00"), CALM.readings) },
 } as const;
 export type SugarScenario = keyof typeof SUGAR_SCENARIOS;

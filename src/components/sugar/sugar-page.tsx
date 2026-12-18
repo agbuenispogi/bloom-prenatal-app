@@ -72,7 +72,7 @@ export function SugarPage({
 
   return (
     <div className="mx-auto w-full max-w-[720px] px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-12 sm:px-6">
-      <header className="flex items-start justify-between gap-4 pb-4">
+      <header className="flex items-start justify-between gap-4 pb-4 md:flex-col md:justify-start md:gap-3">
         <div>
           <h1 className="font-serif text-[1.75rem] leading-tight">Sugar</h1>
           <p className="mt-1 text-[0.9375rem] text-ink-soft">

@@ -6,6 +6,7 @@ const ROUTES = [
   "/dev/home?s=caltrate", "/dev/home?s=morning", "/dev/home?s=night", "/dev/home?s=anmum", "/dev/home?s=anytime", "/dev/home?s=overdue",
   "/dev/history", "/dev/history/2026-10-16", "/dev/settings", "/dev/settings/medications", "/dev/settings/shifts",
   "/dev/settings/notifications", "/dev/settings/pregnancy", "/dev/settings/household", "/dev/onboarding", "/login", "/signup",
+  "/dev/home?s=sugar-due", "/dev/sugar?s=week", "/dev/sugar?s=week&v=trends", "/dev/sugar?s=week&v=log", "/dev/sugar?s=empty",
 ];
 
 for (const path of ROUTES) {

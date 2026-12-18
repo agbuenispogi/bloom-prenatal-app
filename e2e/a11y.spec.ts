@@ -14,6 +14,12 @@ const pages = [
   "/dev/settings/shifts",
   "/dev/settings/notifications",
   "/dev/onboarding",
+  "/dev/home?s=sugar-due",
+  "/dev/sugar?s=week",
+  "/dev/sugar?s=week&v=trends",
+  "/dev/sugar?s=week&v=log",
+  "/dev/sugar?s=empty",
+  "/dev/sugar?s=week&role=caregiver",
   "/login",
   "/signup",
 ];

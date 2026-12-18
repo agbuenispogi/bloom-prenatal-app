@@ -4,7 +4,7 @@ import { SUGAR_SCENARIOS, type SugarScenario } from "@/lib/demo/sugar";
 import { DemoSugar } from "./demo-sugar";
 
 // Development-only Sugar page with synthetic readings (no Supabase). 404 in production.
-// ?s=empty|due|week|calm  &role=caregiver
+// ?s=empty|due|week|diary|calm  &role=caregiver
 export default async function DevSugar({ searchParams }: PageProps<"/dev/sugar">) {
   if (!demoAllowed()) notFound();
   const p = await searchParams;

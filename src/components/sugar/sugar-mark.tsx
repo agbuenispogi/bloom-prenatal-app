@@ -27,7 +27,7 @@ export function SugarValue({ value, cls, unit = true, className = "" }: { value:
   return (
     <span className={`whitespace-nowrap ${className}`}>
       <span className={`font-mono tnum ${cls === "above" ? "font-semibold" : ""}`}>{value}</span>
-      {unit ? <span className="ml-1 text-[0.8125em] text-ink-soft">mg/dL</span> : null}
+      {unit ? <span className="text-[0.8125em] text-ink-soft"> mg/dL</span> : null}
     </span>
   );
 }
