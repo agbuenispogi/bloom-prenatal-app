@@ -23,7 +23,20 @@ function Choice({ name, value, checked, onChange, disabled, children }: { name: 
 }
 
 // A bottom sheet (native <dialog>) for logging a meal or snack: now, in a little while, or earlier today.
-export function LogMealSheet({ view, tz, run }: { view: HomeView; tz: string; run: (a: DayAction) => Promise<DayActionResult> }) {
+export function LogMealSheet({
+  view,
+  tz,
+  run,
+  food: withFood = false,
+  recentFoods = [],
+}: {
+  view: HomeView;
+  tz: string;
+  run: (a: DayAction) => Promise<DayActionResult>;
+  food?: boolean; // blood sugar diary on: ask (optionally) what she ate
+  recentFoods?: string[];
+}) {
+  const foodId = useId();
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const firstOpen = view.meals.find((m) => !m.eaten && !m.skipped)?.meal ?? "snack";
@@ -31,6 +44,7 @@ export function LogMealSheet({ view, tz, run }: { view: HomeView; tz: string; ru
   const [when, setWhen] = useState<When>("now");
   const [time, setTime] = useState(() => formatInTimeZone(new Date(view.now), tz, "HH:mm"));
   const [error, setError] = useState<string | null>(null);
+  const [food, setFood] = useState("");
   const pending = false;
 
   const info = meal === "snack" ? null : view.meals.find((m) => m.meal === meal)!;
@@ -48,6 +62,7 @@ export function LogMealSheet({ view, tz, run }: { view: HomeView; tz: string; ru
     setMeal(firstOpen);
     setWhen("now");
     setTime(formatInTimeZone(new Date(view.now), tz, "HH:mm"));
+    setFood("");
     dialog.current?.showModal();
   };
 
@@ -55,9 +70,10 @@ export function LogMealSheet({ view, tz, run }: { view: HomeView; tz: string; ru
     e.preventDefault();
     setError(null);
     let action: DayAction;
-    if (meal === "snack") action = { type: "snack", time: effectiveWhen === "earlier" ? time : undefined };
+    const ate = withFood && food.trim() ? { food: food.trim().slice(0, 500) } : {};
+    if (meal === "snack") action = { type: "snack", time: effectiveWhen === "earlier" ? time : undefined, ...ate };
     else if (effectiveWhen === "soon") action = { type: "intend", meal };
-    else action = { type: "eat", meal, time: effectiveWhen === "earlier" ? time : undefined };
+    else action = { type: "eat", meal, time: effectiveWhen === "earlier" ? time : undefined, ...ate };
     void run(action).then((r) => {
       if (!r.ok) setError(r.error);
       else dialog.current?.close();
@@ -141,6 +157,38 @@ export function LogMealSheet({ view, tz, run }: { view: HomeView; tz: string; ru
               </label>
             ) : null}
           </fieldset>
+
+          {withFood && effectiveWhen !== "soon" ? (
+            <div className="flex flex-col gap-2">
+              <label htmlFor={foodId} className="text-base text-ink-soft">
+                What did you eat? (optional)
+              </label>
+              <input
+                id={foodId}
+                value={food}
+                onChange={(e) => setFood(e.target.value.slice(0, 500))}
+                placeholder="Rice, sinigang, water"
+                autoComplete="off"
+                className="min-h-12 rounded-[12px] border border-rule bg-card px-4 text-base text-ink placeholder:text-ink-soft"
+              />
+              {recentFoods.length ? (
+                <ul aria-label="Recent foods" className="flex flex-wrap gap-2">
+                  {recentFoods.slice(0, 6).map((f) => (
+                    <li key={f} className="max-w-full">
+                      <button
+                        type="button"
+                        onClick={() => setFood(f)}
+                        aria-pressed={food === f}
+                        className={`max-w-full truncate rounded-[12px] border px-3 py-2 text-left text-[0.875rem] transition-transform duration-150 active:scale-[0.97] ${food === f ? "border-transparent bg-accent-soft font-medium text-ribbon" : "border-rule bg-card text-ink"}`}
+                      >
+                        {f}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
 
           {error ? (
             <p role="alert" className="text-base text-ribbon">

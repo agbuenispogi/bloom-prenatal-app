@@ -75,7 +75,7 @@ async function resetDose(ctx: Ctx, ruleId: string, occ: number) {
 
 // meal_logs has a partial unique index (one per main meal), which PostgREST upsert can't target: read, then write.
 // Fields left out keep their value; when neither time remains the row is deleted ("not eaten yet").
-async function putMeal(ctx: Ctx, type: MainMeal, fields: { planned_at?: string | null; eaten_at?: string | null }) {
+async function putMeal(ctx: Ctx, type: MainMeal, fields: { planned_at?: string | null; eaten_at?: string | null; food?: string }) {
   const careDayId = await ctx.careDayId();
   const { data: existing, error: readError } = await ctx.supabase.from("meal_logs").select("id, planned_at, eaten_at").eq("care_day_id", careDayId).eq("type", type).maybeSingle();
   if (readError) throw readError;
@@ -87,9 +87,10 @@ async function putMeal(ctx: Ctx, type: MainMeal, fields: { planned_at?: string |
     if (error) throw error;
     return;
   }
+  const food = fields.food ? { food: fields.food } : {}; // only written when given, so Undo keeps what she typed
   const { error } = existing
-    ? await ctx.supabase.from("meal_logs").update({ planned_at: planned, eaten_at: eaten }).eq("id", existing.id)
-    : await ctx.supabase.from("meal_logs").insert({ household_id: ctx.householdId, care_day_id: careDayId, type, planned_at: planned, eaten_at: eaten, logged_by: ctx.profileId });
+    ? await ctx.supabase.from("meal_logs").update({ planned_at: planned, eaten_at: eaten, ...food }).eq("id", existing.id)
+    : await ctx.supabase.from("meal_logs").insert({ household_id: ctx.householdId, care_day_id: careDayId, type, planned_at: planned, eaten_at: eaten, logged_by: ctx.profileId, ...food });
   if (error) throw error;
 }
 
@@ -120,7 +121,7 @@ async function applyOne(ctx: Ctx, a: z.infer<typeof actionSchema>) {
       return;
     }
     case "eat":
-      return putMeal(ctx, a.meal, { eaten_at: at(a.time) });
+      return putMeal(ctx, a.meal, { eaten_at: at(a.time), food: a.food });
     case "resetMeal":
       await putMeal(ctx, a.meal, { planned_at: null, eaten_at: null });
       if (a.meal === "breakfast" && ctx.day.input.careDay.breakfastSkipped) await updateCareDay(ctx, { breakfast_skipped: false });
@@ -128,7 +129,7 @@ async function applyOne(ctx: Ctx, a: z.infer<typeof actionSchema>) {
     case "putMeal":
       return putMeal(ctx, a.meal, { planned_at: a.plannedAt, eaten_at: a.eatenAt });
     case "snack": {
-      const { error } = await ctx.supabase.from("meal_logs").insert({ household_id: ctx.householdId, care_day_id: await ctx.careDayId(), type: "snack", eaten_at: at(a.time), logged_by: ctx.profileId });
+      const { error } = await ctx.supabase.from("meal_logs").insert({ household_id: ctx.householdId, care_day_id: await ctx.careDayId(), type: "snack", eaten_at: at(a.time), logged_by: ctx.profileId, food: a.food ?? null });
       if (error) throw error;
       return;
     }
@@ -206,5 +207,6 @@ export async function runDayActions(raw: DayAction[]): Promise<DayActionResult> 
   // Withdraw nags for what she just logged and schedule the next item's reminders, after the response is sent.
   after(() => replanQuietly(household.id));
   revalidatePath("/");
+  if (parsed.data.some((a) => "food" in a && a.food)) revalidatePath("/sugar");
   return { ok: true };
 }

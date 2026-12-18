@@ -12,9 +12,9 @@ export type DayAction =
   | { type: "skip"; ruleId: string; occurrence: number; reason?: string }
   | { type: "resetDose"; ruleId: string; occurrence: number } // back to "not taken yet"
   | { type: "intend"; meal: MainMeal; minutes?: number }
-  | { type: "eat"; meal: MainMeal; time?: string }
+  | { type: "eat"; meal: MainMeal; time?: string; food?: string } // food: what she ate, for the sugar diary
   | { type: "resetMeal"; meal: MainMeal } // back to "not eaten yet"
-  | { type: "snack"; time?: string }
+  | { type: "snack"; time?: string; food?: string }
   | { type: "removeSnack"; eatenAt: string } // ISO time of the logged snack
   | { type: "skipBreakfast" }
   | { type: "bed" }

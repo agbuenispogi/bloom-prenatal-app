@@ -6,6 +6,7 @@ const uuid = z.string().uuid();
 const occurrence = z.number().int().min(1).max(10);
 const meal = z.enum(["breakfast", "lunch", "dinner"]);
 const iso = z.string().datetime({ offset: true });
+const food = z.string().trim().min(1).max(500).optional(); // what she ate (blood sugar diary)
 
 export const actionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("take"), ruleId: uuid, occurrence, time: hhmm.optional() }),
@@ -13,9 +14,9 @@ export const actionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("skip"), ruleId: uuid, occurrence, reason: z.string().trim().max(200).optional() }),
   z.object({ type: z.literal("resetDose"), ruleId: uuid, occurrence }),
   z.object({ type: z.literal("intend"), meal, minutes: z.number().int().min(0).max(180).optional() }),
-  z.object({ type: z.literal("eat"), meal, time: hhmm.optional() }),
+  z.object({ type: z.literal("eat"), meal, time: hhmm.optional(), food }),
   z.object({ type: z.literal("resetMeal"), meal }),
-  z.object({ type: z.literal("snack"), time: hhmm.optional() }),
+  z.object({ type: z.literal("snack"), time: hhmm.optional(), food }),
   z.object({ type: z.literal("removeSnack"), eatenAt: iso }),
   z.object({ type: z.literal("skipBreakfast") }),
   z.object({ type: z.literal("bed") }),

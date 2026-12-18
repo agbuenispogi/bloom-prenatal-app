@@ -53,3 +53,12 @@ describe("every action the screen sends, and its Undo, passes the server's valid
     });
   }
 });
+
+describe("what she ate (sugar diary)", () => {
+  it("meals and snacks may carry food, up to 500 characters", () => {
+    expect(dayActionsSchema.safeParse([{ type: "eat", meal: "lunch", food: "Rice, sinigang, water" }]).success).toBe(true);
+    expect(dayActionsSchema.safeParse([{ type: "snack", time: "01:20", food: "Lemon Puff biscuit (2 pcs)" }]).success).toBe(true);
+    expect(dayActionsSchema.safeParse([{ type: "eat", meal: "lunch" }]).success).toBe(true);
+    expect(dayActionsSchema.safeParse([{ type: "eat", meal: "lunch", food: "x".repeat(501) }]).success).toBe(false);
+  });
+});

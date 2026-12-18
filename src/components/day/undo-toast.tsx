@@ -1,10 +1,11 @@
 "use client";
 
 import { ArrowUUpLeftIcon, XIcon } from "@phosphor-icons/react/ssr";
-import type { Toast } from "./use-day";
 
 // A slip of paper at the foot of the page: what was just logged, and a way to take it back.
-export function UndoToast({ toast, onUndo, onDismiss }: { toast: Toast | null; onUndo: () => void; onDismiss: () => void }) {
+type ToastLike = { id: number; label: string; undo: readonly unknown[] | null; error: boolean };
+
+export function UndoToast({ toast, onUndo, onDismiss }: { toast: ToastLike | null; onUndo: () => void; onDismiss: () => void }) {
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-3 md:bottom-6">
       {toast ? (

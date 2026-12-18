@@ -2,7 +2,11 @@
 
 import { formatInTimeZone } from "date-fns-tz";
 import { SnowflakeIcon } from "@phosphor-icons/react/ssr";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { LogReadingSheet, type ReadingSheetHandle } from "@/components/sugar/log-reading-sheet";
+import { SugarRow } from "@/components/sugar/sugar-row";
+import { useSugar, type SugarSave } from "@/components/sugar/use-sugar";
+import type { DiaryDay, GlucoseTargets, Reading } from "@/lib/glucose";
 import type { DayAction, DayActionResult, HomeView as View, NextUpView, TimelineRow } from "@/lib/view/home";
 import { AlarmPrompt } from "./alarm-prompt";
 import { ItemSheet } from "./item-sheet";
@@ -13,6 +17,11 @@ import { TodayPage } from "./today-page";
 import { UndoToast } from "./undo-toast";
 import type { Toast } from "./use-day";
 
+// The blood sugar diary on Today (present only when it is switched on).
+export type SugarHome = { targets: GlucoseTargets; diary: DiaryDay; recentFoods: string[]; dayStart: string; save: SugarSave };
+const NO_READINGS: Reading[] = [];
+const NO_SAVE: SugarSave = { log: async () => ({ ok: true }), edit: async () => ({ ok: true }), remove: async () => ({ ok: true }) };
+
 export function HomeView({
   view,
   tz,
@@ -22,6 +31,7 @@ export function HomeView({
   onDismiss = () => {},
   calendarHref,
   alarmNow = false,
+  sugar = null,
 }: {
   view: View;
   tz: string;
@@ -31,7 +41,24 @@ export function HomeView({
   onDismiss?: () => void;
   calendarHref?: string;
   alarmNow?: boolean;
+  sugar?: SugarHome | null;
 }) {
+  const sugarState = useSugar(sugar?.diary.readings ?? NO_READINGS, sugar?.save ?? NO_SAVE);
+  const readingSheet = useRef<ReadingSheetHandle>(null);
+  // One toast at a time: a new day action hides the reading toast and vice versa.
+  const dismissSugar = sugarState.dismiss;
+  const runDay = useCallback(
+    (a: DayAction) => {
+      dismissSugar();
+      return run(a);
+    },
+    [run, dismissSugar],
+  );
+  const logReading = (r: Reading, time?: string) => {
+    onDismiss();
+    sugarState.log(r, time);
+  };
+  const shownToast = sugarState.toast ?? toast;
   const [openKey, setOpenKey] = useState<string | null>(null);
   const openRow: TimelineRow | null = view.rows.find((r) => r.key === openKey) ?? null;
   const closeSheet = useCallback(() => setOpenKey(null), []);
@@ -87,11 +114,22 @@ export function HomeView({
             serverNow={view.now}
             canLog={view.canLog}
             role={view.role}
-            run={run}
+            run={runDay}
             inked={ink?.label ?? null}
             onInk={(label) => setInk(label ? { view: view.nextUp, label } : null)}
             calendarHref={calendarHref}
           />
+          {sugar ? (
+            <SugarRow
+              diary={sugar.diary}
+              readings={sugarState.readings}
+              targets={sugar.targets}
+              now={new Date(view.now)}
+              tz={tz}
+              canLog={view.canLog}
+              onLog={(kind) => readingSheet.current?.open({ kind })}
+            />
+          ) : null}
         </div>
         <TodayPage
           rows={view.rows}
@@ -99,14 +137,21 @@ export function HomeView({
           nowLabel={nowLabel}
           progress={view.progress}
           onOpen={view.canLog ? (row) => setOpenKey(row.key) : undefined}
-          action={<LogMealSheet view={view} tz={tz} run={run} />}
+          action={<LogMealSheet view={view} tz={tz} run={runDay} food={Boolean(sugar)} recentFoods={sugar?.recentFoods} />}
         >
-          <ServingsStrip servings={view.servings} canLog={view.canLog} run={run} />
+          <ServingsStrip servings={view.servings} canLog={view.canLog} run={runDay} />
         </TodayPage>
       </div>
-      <ItemSheet row={openRow} tz={tz} now={view.now} run={run} onClose={closeSheet} />
-      <UndoToast toast={toast} onUndo={onUndo} onDismiss={onDismiss} />
-      {alarmFor && alarmFor === view.nextUp.key ? <AlarmPrompt view={view.nextUp} run={run} onClose={() => setAlarmFor(null)} /> : null}
+      <ItemSheet row={openRow} tz={tz} now={view.now} run={runDay} onClose={closeSheet} />
+      {sugar ? (
+        <LogReadingSheet ref={readingSheet} targets={sugar.targets} tz={tz} dayStart={sugar.dayStart} careDate={sugar.diary.careDate} onLog={logReading} onEdit={sugarState.edit} />
+      ) : null}
+      <UndoToast
+        toast={shownToast}
+        onUndo={sugarState.toast ? sugarState.undo : onUndo}
+        onDismiss={sugarState.toast ? sugarState.dismiss : onDismiss}
+      />
+      {alarmFor && alarmFor === view.nextUp.key ? <AlarmPrompt view={view.nextUp} run={runDay} onClose={() => setAlarmFor(null)} /> : null}
     </div>
     </div>
   );
