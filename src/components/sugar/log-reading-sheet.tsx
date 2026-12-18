@@ -182,7 +182,7 @@ export function LogReadingSheet({
               </Chip>
             )}
             <Chip name="when" value="earlier" checked={when === "earlier"} onChange={() => setWhen("earlier")}>
-              {editing ? "Time" : "Earlier"}
+              {editing ? "Time" : "Custom time"}
             </Chip>
           </div>
           {when === "earlier" ? (

@@ -16,6 +16,7 @@ export type DayAction =
   | { type: "resetMeal"; meal: MainMeal } // back to "not eaten yet"
   | { type: "snack"; time?: string; food?: string }
   | { type: "removeSnack"; eatenAt: string } // ISO time of the logged snack
+  | { type: "moveSnack"; eatenAt: string; time?: string; food?: string } // change a logged snack's time and/or food
   | { type: "skipBreakfast" }
   | { type: "bed" }
   | { type: "serving"; ruleId: string; time?: string }

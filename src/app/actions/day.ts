@@ -133,6 +133,22 @@ async function applyOne(ctx: Ctx, a: z.infer<typeof actionSchema>) {
       if (error) throw error;
       return;
     }
+    case "moveSnack": {
+      if (!ctx.day.careDayId) return;
+      const { data: snacks, error } = await ctx.supabase.from("meal_logs").select("id, eaten_at").eq("care_day_id", ctx.day.careDayId).eq("type", "snack");
+      if (error) throw error;
+      const want = new Date(a.eatenAt).getTime();
+      const target = (snacks ?? [])
+        .filter((s) => s.eaten_at && Math.abs(new Date(s.eaten_at).getTime() - want) <= SNACK_MATCH_MS)
+        .sort((x, y) => Math.abs(new Date(x.eaten_at!).getTime() - want) - Math.abs(new Date(y.eaten_at!).getTime() - want))[0];
+      if (!target) return;
+      const { error: upError } = await ctx.supabase
+        .from("meal_logs")
+        .update({ ...(a.time ? { eaten_at: at(a.time) } : {}), ...(a.food ? { food: a.food } : {}) })
+        .eq("id", target.id);
+      if (upError) throw upError;
+      return;
+    }
     case "removeSnack": {
       // The screen's clock and the server's differ by a few seconds: remove the nearest snack within a couple of minutes.
       if (!ctx.day.careDayId) return;
@@ -207,6 +223,6 @@ export async function runDayActions(raw: DayAction[]): Promise<DayActionResult> 
   // Withdraw nags for what she just logged and schedule the next item's reminders, after the response is sent.
   after(() => replanQuietly(household.id));
   revalidatePath("/");
-  if (parsed.data.some((a) => "food" in a && a.food)) revalidatePath("/sugar");
+  if (parsed.data.some((a) => ("food" in a && a.food) || a.type === "moveSnack")) revalidatePath("/sugar");
   return { ok: true };
 }

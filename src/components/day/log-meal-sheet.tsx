@@ -11,10 +11,10 @@ type When = "now" | "soon" | "earlier";
 
 const LABEL: Record<MealChoice, string> = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snack" };
 
-function Choice({ name, value, checked, onChange, disabled, children }: { name: string; value: string; checked: boolean; onChange: () => void; disabled?: boolean; children: React.ReactNode }) {
+function Choice({ name, value, checked, onChange, disabled, fit = false, children }: { name: string; value: string; checked: boolean; onChange: () => void; disabled?: boolean; fit?: boolean; children: React.ReactNode }) {
   return (
     <label
-      className={`relative flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-[14px] border px-3 text-center text-base transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ribbon ${checked ? "border-transparent bg-ribbon-fill font-bold text-ribbon-fill-ink" : "border-rule bg-card text-ink"} ${disabled ? "cursor-not-allowed opacity-70" : ""}`}
+      className={`relative flex min-h-12 ${fit ? "flex-auto whitespace-nowrap" : "flex-1"} cursor-pointer items-center justify-center rounded-[14px] border px-3 text-center text-base transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ribbon ${checked ? "border-transparent bg-ribbon-fill font-bold text-ribbon-fill-ink" : "border-rule bg-card text-ink"} ${disabled ? "cursor-not-allowed opacity-70" : ""}`}
     >
       <input type="radio" name={name} value={value} checked={checked} onChange={onChange} disabled={disabled} className="sr-only" />
       {children}
@@ -129,16 +129,16 @@ export function LogMealSheet({
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-base text-ink-soft">When?</legend>
             <div className="flex gap-2">
-              <Choice name="when" value="now" checked={effectiveWhen === "now"} onChange={() => setWhen("now")}>
+              <Choice fit name="when" value="now" checked={effectiveWhen === "now"} onChange={() => setWhen("now")}>
                 Now
               </Choice>
               {meal !== "snack" ? (
-                <Choice name="when" value="soon" checked={effectiveWhen === "soon"} onChange={() => setWhen("soon")} disabled={!canSoon}>
+                <Choice fit name="when" value="soon" checked={effectiveWhen === "soon"} onChange={() => setWhen("soon")} disabled={!canSoon}>
                   In ~{info?.leadMin ?? 30} min
                 </Choice>
               ) : null}
-              <Choice name="when" value="earlier" checked={effectiveWhen === "earlier"} onChange={() => setWhen("earlier")}>
-                Earlier
+              <Choice fit name="when" value="earlier" checked={effectiveWhen === "earlier"} onChange={() => setWhen("earlier")}>
+                Custom time
               </Choice>
             </div>
             {effectiveWhen === "soon" && info?.preMealOpen ? (

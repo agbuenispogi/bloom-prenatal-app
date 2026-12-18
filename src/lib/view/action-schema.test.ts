@@ -60,5 +60,6 @@ describe("what she ate (sugar diary)", () => {
     expect(dayActionsSchema.safeParse([{ type: "snack", time: "01:20", food: "Lemon Puff biscuit (2 pcs)" }]).success).toBe(true);
     expect(dayActionsSchema.safeParse([{ type: "eat", meal: "lunch" }]).success).toBe(true);
     expect(dayActionsSchema.safeParse([{ type: "eat", meal: "lunch", food: "x".repeat(501) }]).success).toBe(false);
+    expect(dayActionsSchema.safeParse([{ type: "moveSnack", eatenAt: "2026-12-18T06:28:00.000Z", time: "14:30", food: "Polvoron (1 pc)" }]).success).toBe(true);
   });
 });

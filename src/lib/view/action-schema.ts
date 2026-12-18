@@ -18,6 +18,7 @@ export const actionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("resetMeal"), meal }),
   z.object({ type: z.literal("snack"), time: hhmm.optional(), food }),
   z.object({ type: z.literal("removeSnack"), eatenAt: iso }),
+  z.object({ type: z.literal("moveSnack"), eatenAt: iso, time: hhmm.optional(), food }),
   z.object({ type: z.literal("skipBreakfast") }),
   z.object({ type: z.literal("bed") }),
   z.object({ type: z.literal("serving"), ruleId: uuid, time: hhmm.optional() }),

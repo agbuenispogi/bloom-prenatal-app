@@ -69,6 +69,21 @@ describe("undo helpers", () => {
     expect(applyAction(after, { type: "removeSnack", eatenAt: t }, at(TUE, "12:31")).meals.filter((m) => m.type === "snack")).toHaveLength(0);
   });
 
+  it("moves a snack to a new time, and Undo moves it back", () => {
+    const now = at(TUE, "15:00");
+    const before = applyAction(base(), { type: "snack", time: "14:00" }, now);
+    const a = { type: "moveSnack", eatenAt: at(TUE, "14:00").toISOString(), time: "14:28" } as const;
+    const after = applyAction(before, a, now);
+    expect(after.meals.filter((m) => m.type === "snack").map((m) => m.eatenAt)).toEqual([at(TUE, "14:28")]);
+    const back = inverseOf(before, a, now).reduce((s, x) => applyAction(s, x, now), after);
+    expect(back.meals.filter((m) => m.type === "snack").map((m) => m.eatenAt)).toEqual([at(TUE, "14:00")]);
+    expect(labelOf(before, a)).toBe("Snack updated");
+    // Food only: nothing for the schedule to change, nothing to undo.
+    const foodOnly = { type: "moveSnack", eatenAt: at(TUE, "14:00").toISOString(), food: "Polvoron (1 pc)" } as const;
+    expect(applyAction(before, foodOnly, now).meals).toEqual(before.meals);
+    expect(inverseOf(before, foodOnly, now)).toEqual([]);
+  });
+
   it("refuses a time in the future or before the care day", () => {
     const now = at(TUE, "12:30");
     expect(checkAction(base(), { type: "eat", meal: "dinner", time: "18:00" }, now)).toMatch(/earlier today/);

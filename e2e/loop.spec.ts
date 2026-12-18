@@ -58,7 +58,7 @@ test.describe("the care-day loop", () => {
     const sheet = page.getByRole("dialog", { name: "Log a meal" });
     await expect(sheet).toBeVisible();
     await sheet.getByText("Snack", { exact: true }).click();
-    await sheet.getByText("Earlier", { exact: true }).click();
+    await sheet.getByText("Custom time", { exact: true }).click();
     await sheet.getByLabel("What time?").fill("15:00");
     await sheet.getByRole("button", { name: "Log snack" }).click();
     await expect(sheet).toBeHidden();

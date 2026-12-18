@@ -2,7 +2,7 @@
 
 import { formatInTimeZone } from "date-fns-tz";
 import { SnowflakeIcon } from "@phosphor-icons/react/ssr";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LogReadingSheet, type ReadingSheetHandle } from "@/components/sugar/log-reading-sheet";
 import { SugarRow } from "@/components/sugar/sugar-row";
 import { useSugar, type SugarSave } from "@/components/sugar/use-sugar";
@@ -13,7 +13,9 @@ import { ItemSheet } from "./item-sheet";
 import { LogMealSheet } from "./log-meal-sheet";
 import { INK_MS, NextUpCard } from "./next-up-card";
 import { ServingsStrip } from "./servings-strip";
-import { TodayPage } from "./today-page";
+import { TodayPage, type TodayReading } from "./today-page";
+import { kindPhrase } from "@/components/sugar/sugar-mark";
+import { CLASS_LABEL, classifyReading } from "@/lib/glucose";
 import { UndoToast } from "./undo-toast";
 import type { Toast } from "./use-day";
 
@@ -71,6 +73,43 @@ export function HomeView({
     return () => window.clearTimeout(id);
   }, [ink]);
   const shown = ink?.view ?? view.nextUp;
+
+  // What she ate under each meal, and her sugar readings in the list, so the day reads in one go.
+  const todayFoods = useMemo(() => {
+    if (!sugar) return undefined;
+    const out: Record<string, string> = {};
+    const snacks = sugar.diary.meals.filter((m) => m.type === "snack" && m.food);
+    for (const r of view.rows) {
+      if (r.kind !== "meal" || !r.meal) continue;
+      const m =
+        r.meal === "snack"
+          ? snacks.find((s) => r.loggedAt && s.eatenAt && new Date(s.eatenAt).getTime() === new Date(r.loggedAt).getTime())
+          : sugar.diary.meals.find((x) => x.type === r.meal);
+      if (m?.food) out[r.key] = m.food;
+    }
+    return out;
+  }, [sugar, view.rows]);
+  const todayReadings = useMemo<TodayReading[] | undefined>(() => {
+    if (!sugar) return undefined;
+    return sugarState.readings
+      .filter((r) => r.careDate === sugar.diary.careDate)
+      .map((r) => {
+        const cls = classifyReading(r.valueMgdl, r.kind, sugar.targets);
+        return {
+          key: r.id,
+          at: new Date(r.measuredAt).toISOString(),
+          timeLabel: formatInTimeZone(new Date(r.measuredAt), tz, "h:mm a"),
+          value: r.valueMgdl,
+          kind: kindPhrase(r.kind),
+          cls,
+          status: CLASS_LABEL[cls],
+        };
+      });
+  }, [sugar, sugarState.readings, tz]);
+  const openReading = (id: string) => {
+    const r = sugarState.readings.find((x) => x.id === id);
+    if (r) readingSheet.current?.open({ kind: r.kind, editing: r });
+  };
 
   // In-app alarm: when the next timed dose comes due while Bloom is open, ring once for it.
   const [alarmFor, setAlarmFor] = useState<string | null>(alarmNow && view.nextUp.kind === "take" ? view.nextUp.key : null);
@@ -132,6 +171,9 @@ export function HomeView({
           ) : null}
         </div>
         <TodayPage
+          foods={todayFoods}
+          readings={todayReadings}
+          onOpenReading={view.canLog ? openReading : undefined}
           rows={view.rows}
           ribbonBefore={view.ribbonBefore}
           nowLabel={nowLabel}
@@ -142,7 +184,7 @@ export function HomeView({
           <ServingsStrip servings={view.servings} canLog={view.canLog} run={runDay} />
         </TodayPage>
       </div>
-      <ItemSheet row={openRow} tz={tz} now={view.now} run={runDay} onClose={closeSheet} />
+      <ItemSheet row={openRow} tz={tz} now={view.now} run={runDay} onClose={closeSheet} withFood={Boolean(sugar)} food={(openRow && todayFoods?.[openRow.key]) || ""} />
       {sugar ? (
         <LogReadingSheet ref={readingSheet} targets={sugar.targets} tz={tz} dayStart={sugar.dayStart} careDate={sugar.diary.careDate} onLog={logReading} onEdit={sugarState.edit} />
       ) : null}

@@ -72,6 +72,11 @@ export function applyAction(input: EngineInput, a: DayAction, now: Date): Engine
       if (i >= 0) next.meals.splice(i, 1);
       break;
     }
+    case "moveSnack": {
+      const i = nearestSnack(next.meals, a.eatenAt);
+      if (i >= 0 && a.time) next.meals[i] = { ...next.meals[i], eatenAt: at(a.time) };
+      break;
+    }
     case "skipBreakfast":
       next.careDay.breakfastSkipped = true;
       break;
@@ -146,6 +151,12 @@ export function inverseOf(prev: EngineInput, a: DayAction, now: Date): DayAction
       const hhmm = new Intl.DateTimeFormat("en-GB", { timeZone: prev.settings.tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(t);
       return [{ type: "snack", time: hhmm }];
     }
+    case "moveSnack": {
+      // Puts the time back; the food she typed stays (it isn't part of the engine input).
+      if (!a.time) return [];
+      const hhmm = new Intl.DateTimeFormat("en-GB", { timeZone: prev.settings.tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(a.eatenAt));
+      return [{ type: "moveSnack", eatenAt: at(a.time).toISOString(), time: hhmm }];
+    }
     case "skipBreakfast":
     case "bed":
     case "putCareDay":
@@ -195,6 +206,8 @@ export function labelOf(input: EngineInput, a: DayAction): string | null {
       return "Snack logged";
     case "removeSnack":
       return "Snack removed";
+    case "moveSnack":
+      return "Snack updated";
     case "skipBreakfast":
       return "Breakfast skipped";
     case "bed":
