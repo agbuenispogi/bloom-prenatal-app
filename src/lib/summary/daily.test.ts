@@ -65,3 +65,14 @@ describe("buildSummary", () => {
     expect(s.note).not.toMatch(/fail|forgot|should/i);
   });
 });
+
+describe("sugar line", () => {
+  const T = { fastingMax: 95, postMealMax: 140, aboveBand: 20, lowAlert: 60, checkAfterMin: 60 };
+  it("adds yesterday's blood sugar line only while the diary is on", () => {
+    const d = day(TUE, WED, [taken("r-anmum", at(TUE, "15:00"))]);
+    const diary = { careDate: TUE, meals: [], readings: [{ id: "g", careDate: TUE, kind: "after_lunch" as const, valueMgdl: 205, measuredAt: at(TUE, "14:56"), mealLogId: null, notes: null }] };
+    expect(buildSummary([{ ...d, diary }], null, T).sugarLine).toBe("Blood sugar: 1 reading, 1 over target, highest 205 after lunch.");
+    expect(buildSummary([d], null, T).sugarLine).toBe("Blood sugar: no readings logged.");
+    expect(buildSummary([{ ...d, diary }], null).sugarLine).toBeNull();
+  });
+});

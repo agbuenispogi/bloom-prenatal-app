@@ -1,5 +1,6 @@
 // The 9 AM daily summary: when it's due and what it says. Pure (no I/O); the dispatcher sends it.
 import { addDays, careDateOf, servingLines, wallTime, type DaySchedule, type EngineInput, type ItemState } from "@/lib/engine";
+import { sugarDayLine, type DiaryDay, type GlucoseTargets } from "@/lib/glucose";
 import { dayRows, tally, toHistoryView } from "@/lib/view/history";
 
 const STATE_WORD: Record<ItemState, string> = { done: "Taken", due: "Not logged", upcoming: "Not logged", snoozed: "Not logged", skipped: "Skipped", missed: "Missed" };
@@ -26,6 +27,7 @@ export interface SummaryPayload {
   servingsMissed: boolean;
   empty: boolean;
   rows: SummaryRow[];
+  sugarLine?: string | null; // "Blood sugar: 2 readings, 1 over target, highest 205 after lunch." (diary on)
 }
 
 // The summary for the previous care day is due from `summaryTime` (household time) until the current care day ends.
@@ -36,7 +38,11 @@ export function summaryDue(now: Date, tz: string, careDayStarts: string, summary
 }
 
 // `days`: finished care days, newest first; days[0] is the one being summarized.
-export function buildSummary(days: { input: EngineInput; schedule: DaySchedule }[], dueDate: string | null): SummaryPayload {
+export function buildSummary(
+  days: { input: EngineInput; schedule: DaySchedule; diary?: DiaryDay }[],
+  dueDate: string | null,
+  sugar: GlucoseTargets | null = null,
+): SummaryPayload {
   const history = toHistoryView(days, dueDate);
   const card = history.yesterday!;
   const s = card.summary;
@@ -64,5 +70,6 @@ export function buildSummary(days: { input: EngineInput; schedule: DaySchedule }
     servingsMissed: s.servingsMissed,
     empty: card.empty,
     rows,
+    sugarLine: sugar ? sugarDayLine(days[0]!.diary?.readings ?? [], sugar) : null,
   };
 }

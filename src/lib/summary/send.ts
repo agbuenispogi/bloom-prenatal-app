@@ -41,7 +41,7 @@ export async function summaryPass(admin: Admin, now: Date) {
     // Snapshot yesterday (with up to 30 days before it for the streak).
     const from = [addDays(careDate, -30), firstDay].sort().at(-1)!;
     const days = await loadDays(admin, h, null, now, from, careDate);
-    const summary = buildSummary(days, settings.dueDate);
+    const summary = buildSummary(days, settings.dueDate, settings.sugar.enabled ? settings.sugar : null);
     const { error: upErr } = await admin.from("daily_summaries").upsert(
       { household_id: h.id, care_day_id: day.id, payload: summary as unknown as NonNullable<Json>, adherence_pct: summary.pct, streak: summary.streak },
       { onConflict: "care_day_id" },
@@ -69,7 +69,7 @@ export async function summaryPass(admin: Admin, now: Date) {
           await sendSummaryEmail({ email: p.email, displayName: p.display_name }, summary, publicEnv.appUrl(), `summary-${careDate}-${p.id}`);
         } else {
           const { data: subs } = await admin.from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("profile_id", p.id);
-          const message = { title: summarySubject(summary), body: summary.note, url: "/history", tag: `summary:${careDate}`, requireInteraction: false, actions: [], data: {} };
+          const message = { title: summarySubject(summary), body: [summary.note, summary.sugarLine].filter(Boolean).join(" "), url: "/history", tag: `summary:${careDate}`, requireInteraction: false, actions: [], data: {} };
           const results = await Promise.all((subs ?? []).map((s) => sendWebPush(s, message)));
           await Promise.all((subs ?? []).map((s, i) => (results[i] === "gone" ? admin.from("push_subscriptions").delete().eq("id", s.id) : Promise.resolve())));
           if (subs?.length && !results.includes("ok")) throw new Error("push failed on every device");

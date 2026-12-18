@@ -67,3 +67,20 @@ export function summarize(readings: Reading[], meals: MealEntry[], t: GlucoseTar
     .map((x) => ({ ...x, meal: mealBefore(x.reading, meals) }));
   return { kinds, highestKind: ranked[0]?.kind ?? null, aboveTarget, days: new Set(inRange.map((r) => r.careDate)).size };
 }
+
+// One line for the 9 AM summary about yesterday's readings. Facts only, no advice.
+export function sugarDayLine(readings: Reading[], t: GlucoseTargets): string {
+  if (!readings.length) return "Blood sugar: no readings logged.";
+  const classed = readings.map((r) => ({ r, cls: classifyReading(r.valueMgdl, r.kind, t) }));
+  const over = classed.filter((x) => isAbove(x.cls));
+  const low = classed.filter((x) => x.cls === "low").length;
+  const parts = [`${readings.length} ${readings.length === 1 ? "reading" : "readings"}`];
+  parts.push(over.length ? `${over.length} over target` : "all within target");
+  if (low) parts[1] = over.length ? `${parts[1]}, ${low} below the low alert` : `${low} below the low alert`;
+  if (over.length) {
+    const top = over.reduce((a, b) => (b.r.valueMgdl > a.r.valueMgdl ? b : a)).r;
+    const phrase = top.kind === "other" ? "" : ` ${top.kind.replace("_", " ")}`;
+    parts.push(`highest ${top.valueMgdl}${phrase}`);
+  }
+  return `Blood sugar: ${parts.join(", ")}.`;
+}

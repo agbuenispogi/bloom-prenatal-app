@@ -56,6 +56,7 @@ export function SummaryEmail({ summary: s, recipientName, appUrl }: { summary: S
               {s.servingLines.map((l) => (
                 <Text key={l.text} style={{ fontSize: 16, margin: "0 0 6px", color: l.missed ? satin : ink, fontWeight: l.missed ? 600 : 400 }}>{l.text}</Text>
               ))}
+              {s.sugarLine ? <Text style={{ fontSize: 16, margin: "0 0 6px", ...tnum }}>{s.sugarLine}</Text> : null}
               {s.streak > 1 ? <Text style={{ fontSize: 16, margin: "0 0 6px", color: soft }}>{s.streak} clean days in a row</Text> : null}
 
               <Section style={{ margin: "20px 0 0" }}>

@@ -4,6 +4,7 @@ import {
   CLASS_LABEL,
   classifyReading,
   dayLabel,
+  diaryCsv,
   dueChecks,
   groupDays,
   isAbove,
@@ -12,6 +13,7 @@ import {
   mealOfKind,
   primaryCheck,
   summarize,
+  sugarDayLine,
   targetFor,
   type GlucoseTargets,
   type MealEntry,
@@ -227,5 +229,46 @@ describe("mealBefore", () => {
     expect(mealBefore(r({ measuredAt: at("2026-12-18 05:00") }), meals)).toBeNull();
     expect(mealBefore(r({ kind: "after_dinner" }), meals)?.id).toBe("l18"); // no dinner yet: latest earlier meal
     expect(mealBefore(r({ kind: "fasting", measuredAt: at("2026-12-18 13:00") }), meals)).toBeNull();
+  });
+});
+
+describe("sugarDayLine", () => {
+  const thu = readings.filter((r) => r.careDate === "2026-12-17");
+  const r = (v: number, kind: Reading["kind"] = "other"): Reading => ({ id: `${v}`, careDate: "2026-12-19", kind, valueMgdl: v, measuredAt: at("2026-12-19 10:00"), mealLogId: null, notes: null });
+  it("counts readings, those over target and names the highest", () => {
+    expect(sugarDayLine(thu, T)).toBe("Blood sugar: 2 readings, 1 over target, highest 205 after lunch.");
+    expect(sugarDayLine([r(146, "after_breakfast"), r(205, "after_lunch"), r(150, "after_dinner")], T)).toBe("Blood sugar: 3 readings, 3 over target, highest 205 after lunch.");
+  });
+  it("says when nothing was logged or all were within target", () => {
+    expect(sugarDayLine([], T)).toBe("Blood sugar: no readings logged.");
+    expect(sugarDayLine([r(90, "fasting")], T)).toBe("Blood sugar: 1 reading, all within target.");
+  });
+  it("mentions readings below the low alert", () => {
+    expect(sugarDayLine([r(55), r(90)], T)).toBe("Blood sugar: 2 readings, 1 below the low alert.");
+    expect(sugarDayLine([r(55), r(170)], T)).toBe("Blood sugar: 2 readings, 1 over target, 1 below the low alert, highest 170.");
+  });
+});
+
+describe("diaryCsv", () => {
+  it("writes the header and every entry, oldest day first, in time order", () => {
+    const lines = diaryCsv(days, T, TZ).replace(/^\uFEFF/, "").trimEnd().split("\r\n");
+    expect(lines[0]).toBe("Date,Time,Meal,Entry,Food,Blood sugar (mg/dL),Status,Notes");
+    expect(lines.slice(1, 7)).toEqual([
+      '2026-12-17,6:30 AM,Breakfast,Meal,"Longganisa, boiled egg, white rice, water",,,',
+      '2026-12-17,1:56 PM,Lunch,Meal,"Chicken, rice, fries, BamYan, water",,,',
+      "2026-12-17,2:56 PM,Lunch,After lunch,,205,Above your target,",
+      '2026-12-17,7:55 PM,Dinner,Meal,"Fried bangus, white rice, water",,,',
+      "2026-12-17,8:55 PM,Dinner,After dinner,,128,Within your target,",
+      '2026-12-17,1:20 AM,Snack,Meal,"Lemon Puff biscuit (2 pcs), water",,,',
+    ]);
+    expect(lines).toContain("2026-12-18,8:05 AM,,Fasting,,77,Within your target,");
+    expect(lines).toContain("2026-12-18,9:15 AM,Breakfast,After breakfast,,146,A little above your target,felt fine");
+    expect(lines).toHaveLength(1 + 10);
+  });
+  it("quotes commas, quotes and line breaks, and starts with a BOM", () => {
+    const d = [{ careDate: "2026-12-19", meals: [{ id: "x", careDate: "2026-12-19", type: "lunch" as const, eatenAt: at("2026-12-19 12:00"), food: 'Rice, "pancit"\nwater' }, { id: "y", careDate: "2026-12-19", type: "dinner" as const, eatenAt: null, food: null }], readings: [] }];
+    const csv = diaryCsv([{ careDate: "2026-12-17", meals: [], readings: [] }, ...d, { careDate: "2026-12-18", meals: [], readings: [] }], T, TZ);
+    expect(csv.startsWith("\uFEFFDate,")).toBe(true);
+    expect(csv).toContain('"Rice, ""pancit""\nwater"');
   });
 });
