@@ -1,10 +1,13 @@
--- One-time import of her paper blood sugar and food diary (17-18 December 2026) into Bloom.
+-- One-time import of her blood sugar and food diary sheet (17-18 December 2026) into Bloom.
 -- Run it in Supabase → SQL Editor AFTER migration 20261218000009_sugar_diary.sql. Safe to run more than once:
 --   * care days are created if missing;
 --   * a main meal she already logged in the app keeps its time, and only gets the food if it has none;
---   * a snack is matched by time (within 2 minutes) and otherwise added;
---   * a reading is added only if the same check at the same time isn't there yet.
--- Times are Asia/Manila. The 01:20 snack on 18 December belongs to the 17 December care day (04:00-03:59).
+--   * a snack is matched by time (within 15 minutes) and otherwise added;
+--   * a reading is added only if the same check at the same time isn't there yet;
+--   * rows written by the first version of this script (same food text) are corrected to the sheet.
+-- Times are Asia/Manila. The 1:25 AM snack on 18 December belongs to the 17 December care day (04:00-03:59).
+-- The sheet's "1:37 AM" 145 reading on 18 December is read as 1:37 PM: the check about an hour after lunch.
+-- The sheet's High/Low column isn't imported: Bloom works status out from the targets in Settings.
 -- It writes only to the bloom schema and stops if there isn't exactly one Bloom household.
 
 begin;
@@ -19,16 +22,28 @@ create temp table _diary (
 ) on commit drop;
 
 insert into _diary (care_date, meal, glucose, at, food, value) values
-  ('2026-12-17', 'breakfast', null, '2026-12-17 06:30+08', 'Longganisa, boiled egg, white rice, water', null),
-  ('2026-12-17', 'lunch', null, '2026-12-17 13:56+08', 'Chicken, rice, fries, BamYan, water', null),
+  ('2026-12-17', 'breakfast', null, '2026-12-17 06:30+08', 'Longganisa, white boiled egg and rice, water', null),
+  ('2026-12-17', 'lunch', null, '2026-12-17 13:56+08', 'Chicken, white rice, fries, BamYan (soup), water', null),
   ('2026-12-17', null, 'after_lunch', '2026-12-17 14:56+08', null, 205),
-  ('2026-12-17', 'dinner', null, '2026-12-17 19:55+08', 'Fried bangus, white rice, water', null),
+  ('2026-12-17', 'dinner', null, '2026-12-17 19:55+08', 'Fried bangus and white rice, water', null),
   ('2026-12-17', null, 'after_dinner', '2026-12-17 20:55+08', null, 128),
-  ('2026-12-17', 'snack', null, '2026-12-18 01:20+08', 'Lemon Puff biscuit (2 pcs), water', null),
+  ('2026-12-17', 'snack', null, '2026-12-18 01:25+08', 'Lemon Puff biscuit (2 pcs), water', null),
   ('2026-12-18', null, 'fasting', '2026-12-18 08:05+08', null, 77),
-  ('2026-12-18', 'breakfast', null, '2026-12-18 08:15+08', 'Lemon Puff biscuit (2 pcs), Anmum Materna', null),
+  ('2026-12-18', 'breakfast', null, '2026-12-18 08:15+08', 'Lemon Puff biscuit (2 pcs) and Anmum Materna', null),
   ('2026-12-18', null, 'after_breakfast', '2026-12-18 09:15+08', null, 146),
-  ('2026-12-18', 'lunch', null, '2026-12-18 12:31+08', 'Rice, sinigang (pork, broth, okra, kangkong), strawberries (3 pcs), water', null);
+  ('2026-12-18', 'lunch', null, '2026-12-18 12:30+08', 'White rice, sinigang (baboy, sabaw, okra, kangkong), strawberries (3 pcs), water', null),
+  ('2026-12-18', null, 'after_lunch', '2026-12-18 13:37+08', null, 145),
+  ('2026-12-18', 'snack', null, '2026-12-18 14:28+08', 'Polvoron (1 pc)', null);
+
+-- Food text the first version of this script wrote; those rows get the sheet's wording and times.
+create temp table _old_food (food text primary key) on commit drop;
+insert into _old_food values
+  ('Longganisa, boiled egg, white rice, water'),
+  ('Chicken, rice, fries, BamYan, water'),
+  ('Fried bangus, white rice, water'),
+  ('Lemon Puff biscuit (2 pcs), water'),
+  ('Lemon Puff biscuit (2 pcs), Anmum Materna'),
+  ('Rice, sinigang (pork, broth, okra, kangkong), strawberries (3 pcs), water');
 
 do $$
 declare
@@ -59,20 +74,28 @@ begin
         insert into bloom.meal_logs (household_id, care_day_id, type, eaten_at, food, logged_by) values (hh, cd, r.meal, r.at, r.food, patient);
         added_meals := added_meals + 1;
       else
-        update bloom.meal_logs set food = r.food, eaten_at = coalesce(eaten_at, r.at)
-         where id = m and (food is null or btrim(food) = '');
+        -- Her own app log keeps its time; a row from the first import takes the sheet's time and wording.
+        update bloom.meal_logs
+           set eaten_at = case when food in (select food from _old_food) then r.at else coalesce(eaten_at, r.at) end,
+               food = r.food
+         where id = m and (food is null or btrim(food) = '' or food in (select food from _old_food))
+           and (food is distinct from r.food or (food in (select food from _old_food) and eaten_at is distinct from r.at));
         if found then filled := filled + 1; end if;
       end if;
 
     elsif r.meal = 'snack' then
       select id into m from bloom.meal_logs
-       where care_day_id = cd and type = 'snack' and abs(extract(epoch from (eaten_at - r.at))) <= 120
+       where care_day_id = cd and type = 'snack' and abs(extract(epoch from (eaten_at - r.at))) <= 900
        order by abs(extract(epoch from (eaten_at - r.at))) limit 1;
       if m is null then
         insert into bloom.meal_logs (household_id, care_day_id, type, eaten_at, food, logged_by) values (hh, cd, 'snack', r.at, r.food, patient);
         added_meals := added_meals + 1;
       else
-        update bloom.meal_logs set food = r.food where id = m and (food is null or btrim(food) = '');
+        update bloom.meal_logs
+           set food = r.food,
+               eaten_at = case when food in (select food from _old_food) then r.at else eaten_at end
+         where id = m and (food is null or btrim(food) = '' or food in (select food from _old_food))
+           and (food is distinct from r.food or (food in (select food from _old_food) and eaten_at is distinct from r.at));
         if found then filled := filled + 1; end if;
       end if;
 
@@ -90,7 +113,7 @@ begin
     end if;
   end loop;
 
-  raise notice 'Sugar diary import: % meals added, % meals given their food, % readings added.', added_meals, filled, added_readings;
+  raise notice 'Sugar diary import: % meals added, % meals given food or corrected, % readings added.', added_meals, filled, added_readings;
 end $$;
 
 commit;
