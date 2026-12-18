@@ -1,87 +1,49 @@
 ---
 name: Bloom
-description: The Baby Snowflake family's medicine companion. A soft cream page with pink and lilac washes that tells her the one thing to do now, and lets her log anything in any order.
+description: A calm prenatal medicine companion. A quiet zinc page, near-white surfaces with hairline borders and one deep-rose accent. It tells her the one thing to do now and lets her log anything in any order.
 colors:
-  paper: "#fffbfd"
-  paper-sunk: "#fff3f8"
-  card: "#ffffff"
-  rule: "#f1dce7"
-  ink: "#5b4664"
-  ink-soft: "#6a5673"
-  cloth-rule: "#ffd6e6"
-  ribbon: "#a8457a"
-  fill-a: "#ffb3d0"
-  fill-b: "#cdb9f2"
-  ribbon-fill-ink: "#4a3553"
-  wash-a: "#ffd6e6"
-  wash-b: "#e4dafa"
-  lemon: "#fff0cf"
-  mint: "#cdf0df"
-  mint-ink: "#2b6e55"
-  tab-mint: "#8fd9b9"
-  tab-sky: "#9fd3f2"
-  tab-clay: "#f2b49a"
-  tab-blush: "#f7a8c8"
-  tab-oat: "#ecd9a0"
-  night-paper: "#241c29"
-  night-card: "#31263a"
-  night-rule: "#463852"
-  night-ink: "#f6e9f2"
-  night-ink-soft: "#c7b4cf"
-  night-ribbon: "#ffb3d0"
-  night-fill-a: "#e79bbe"
-  night-fill-b: "#b7a2e6"
-  night-ribbon-fill-ink: "#2a1a28"
+  paper: "#f4f4f5"
+  paper-sunk: "#ebebed"
+  card: "#fcfcfc"
+  rule: "#e4e4e7"
+  ink: "#18181b"
+  ink-soft: "#5f5f68"
+  accent (ribbon, ribbon-fill): "#b4235f"
+  accent-ink (ribbon-fill-ink): "#ffffff"
+  accent-press: "#9a1d51"
+  accent-soft: "#fbe7ef"
+  warn: "#a1501a"
+  night-paper: "#111113"
+  night-card: "#1b1b1e"
+  night-rule: "#2a2a2e"
+  night-ink: "#f4f4f5"
+  night-ink-soft: "#a1a1aa"
+  night-accent: "#f0679c"
+  night-accent-ink: "#1b0b12"
+  night-accent-soft: "#3a1d2a"
 typography:
-  display: "Fredoka 600 (next/font, --font-display; the .font-serif class)"
-  ui: "Nunito (next/font, --font-ui)"
+  ui: "Geist (next/font, --font-ui). Headings are Geist 600 with -0.02em tracking (the .font-serif class name is kept)."
+  mono: "Geist Mono (--font-mono-ui) for clock times in lists, so they line up."
 radius:
-  card: 26px
-  row: 18px
-  sheet: 28px
-  input: 16px
-  button: 9999px
-shadow: "0 6px 26px rgb(180 140 175 / 0.16); night: 0 6px 26px rgb(0 0 0 / 0.35)"
+  card: 20px (Next up), 16px (lists, any-time items)
+  control: 14px (buttons), 12px (inputs, small buttons)
+  sheet: 24px top corners
+icons: "@phosphor-icons/react, imported from @phosphor-icons/react/ssr (works in server and client components). Regular weight; fill for the active tab and done checks."
 ---
 
-# Bloom design: the Baby Snowflake family
+# Bloom design
 
-Bloom now belongs visually to [Baby Snowflake](https://baby-snowflake.vercel.app/), the family's pregnancy site:
-the same cream page, pink/lilac/lemon/mint pastels, Fredoka headings and soft round white cards. Approved by the
-user on 2026-10-19 (direction A of `design-preview/revamp.html`). It replaces the earlier keepsake-journal look
-(book-cloth card, satin ribbon, Young Serif); none of that remains.
+Design read: a mobile-first health-routine app for one expecting mother and her partner, trust-first and calm.
+Dials: variance 3, motion 3, density 5. Light and dark follow the device.
 
-## Atmosphere
-- Gentle and friendly, never clinical. Pastels carry warmth; dark plum ink carries all text.
-- Two soft radial washes (pink top-right, lilac left) sit on the body, like the family site.
-- Night (device dark mode) is deep plum, not black or white: calm at 1 AM, buttons slightly dimmer pastels.
-
-## Colour rules
-- Text is always plum (`ink`, `ink-soft`) on cream/white, or cream on plum. Never white text on pastel.
-- The primary action is the pink-to-lilac pill (`bg-ribbon-fill` adds the `fill-a → fill-b` gradient) with
-  `ribbon-fill-ink` text. One primary per view.
-- `ribbon` is the accent for small text, "due" marks and focus rings (5.4:1 on paper).
-- Medicines keep a pastel swatch (`tab-*`), shown as a small rounded pill beside the name.
-- Done = mint dot with a check (`mint` / `mint-ink`); state is also carried by shape (dashed = upcoming,
-  ringed = due, struck = skipped, hollow = missed, dotted = snoozed), never colour alone.
-- Week badge uses `lemon`.
-
-## Type
-- Fredoka 600 for headings, the big Next-up time, primary buttons, nav labels and pills (`font-serif` maps here).
-- Nunito for body and UI. Times use `tnum`.
-
-## Components
-- **Next up card**: `cloth` utility (white card + soft shadow), 26px radius, a 6px `wash` band on the top edge,
-  "NEXT UP" eyebrow, medicine name in Fredoka, very large time, pastel pill Done, outlined pill Snooze/Skip.
-- **Today**: heading + "3 of 10 done" + a gradient progress bar; each item is a white rounded row card (time,
-  state mark, swatch, name). Rows are buttons that open the item sheet. "Now" is a pastel pill with a fading line.
-- **Sheets** (item sheet, log a meal): bottom sheets, 28px top radius, plum-tinted backdrop, pill primary,
-  white rounded option rows.
-- **Undo toast**: plum pill at the foot of the page with a pastel "Undo" pill, 7 seconds.
-- **Nav**: phones, a rounded white bottom bar with the active icon in a pastel pill; desktop, a floating pill
-  bar at the top right.
-
-## Don'ts
-- No paper textures, satin ribbons, serif type or sharp corners.
-- No saturated reds or alarm colours; late is still good, and the copy says so.
-- No medicine names, doses or times on the public site (Baby Snowflake only shows the gentle streak).
+## Rules
+- One accent (deep rose) everywhere: primary buttons, done checks, progress, "Now", the active tab. No gradients.
+- Surfaces are near-white with a 1px rule and a faint tinted shadow (`cloth` / `soft-shadow` utilities). No cards inside cards.
+- Lists are one surface per group with hairlines between rows, not a card per row.
+- Today is grouped by part of the care day: Morning (4-11), Midday (11-14), Afternoon (14-18), Evening (18-22), Night.
+- Progress is one segment per checklist item, not a filled bar.
+- Status is carried by shape, not colour alone: filled check = done, ring = coming up, "Now" = due, alarm = snoozed, slashed circle = skipped, warning = missed.
+- No em or en dashes in visible text; ranges use a hyphen ("1-2 glasses"). At most one middle dot per line.
+- No uppercase eyebrow labels. Section labels are sentence case in ink-soft.
+- Motion: press feedback only (scale 0.97-0.98), the inked check after Done, a short settle-in. All collapse under reduced motion.
+- Text meets WCAG 2.1 AA in both modes (checked by e2e/a11y.spec.ts).

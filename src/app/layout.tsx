@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Fredoka, Nunito } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-// The Baby Snowflake pair: Fredoka for rounded headings, Nunito for everything else.
-const display = Fredoka({ variable: "--font-display", subsets: ["latin"] });
-const ui = Nunito({ variable: "--font-ui", subsets: ["latin"] });
+// Geist for everything, Geist Mono for clock times so they line up in a column.
+const ui = Geist({ variable: "--font-ui", subsets: ["latin"] });
+const mono = Geist_Mono({ variable: "--font-mono-ui", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Bloom",
@@ -18,14 +18,14 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fffbfd" },
-    { media: "(prefers-color-scheme: dark)", color: "#241c29" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f4f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#111113" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${ui.variable} h-full antialiased`}>
+    <html lang="en" className={`${ui.variable} ${mono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

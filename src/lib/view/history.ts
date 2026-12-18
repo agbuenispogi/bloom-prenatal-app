@@ -33,7 +33,7 @@ export function dayCard(input: EngineInput, schedule: DaySchedule, dueDate: stri
     careDate: schedule.careDate,
     dateLabel: formatInTimeZone(noon(schedule.careDate), "UTC", "EEE d MMM"),
     longLabel: formatInTimeZone(noon(schedule.careDate), "UTC", "EEEE, d MMMM"),
-    weekLabel: week ? `Week ${week.weeks}${week.days ? ` · day ${week.days}` : ""}` : null,
+    weekLabel: week ? `Week ${week.weeks}${week.days ? `, day ${week.days}` : ""}` : null,
     summary,
     // The streak is stated once, in History's subtitle, so notes don't repeat it.
     note: empty ? "Nothing was logged on this page." : gentleNote(summary, 0, when),

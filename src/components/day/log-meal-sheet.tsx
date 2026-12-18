@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Plus, Utensils, X } from "lucide-react";
+import { CheckIcon, PlusIcon, ForkKnifeIcon, XIcon } from "@phosphor-icons/react/ssr";
 import { formatInTimeZone } from "date-fns-tz";
 import { useEffect, useId, useRef, useState } from "react";
 import type { MainMeal } from "@/lib/engine";
@@ -69,13 +69,13 @@ export function LogMealSheet({ view, tz, run }: { view: HomeView; tz: string; ru
   return (
     <>
       <button type="button" onClick={open} className="-mr-2 flex min-h-12 items-center gap-1.5 rounded-[14px] px-2 text-base font-medium text-ink">
-        <Plus aria-hidden className="size-5" /> Log a meal
+        <PlusIcon aria-hidden className="size-5" /> Log a meal
       </button>
 
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
-        className="m-0 mt-auto w-full max-w-none rounded-t-[28px] border-t border-rule bg-paper p-0 text-ink backdrop:bg-[rgb(91_70_100/0.4)] sm:m-auto sm:max-w-md sm:rounded-[28px] sm:border"
+        className="m-0 mt-auto w-full max-w-none rounded-t-[24px] border-t border-rule bg-paper p-0 text-ink backdrop:bg-[rgb(24_24_27/0.4)] sm:m-auto sm:max-w-md sm:rounded-[20px] sm:border"
       >
         <form onSubmit={submit} className="settle-in flex flex-col gap-6 px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           <div className="flex items-center justify-between">
@@ -83,7 +83,7 @@ export function LogMealSheet({ view, tz, run }: { view: HomeView; tz: string; ru
               Log a meal
             </h2>
             <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className="-mr-2 flex size-12 items-center justify-center rounded-full text-ink-soft">
-              <X aria-hidden className="size-6" />
+              <XIcon aria-hidden className="size-6" />
             </button>
           </div>
 
@@ -97,7 +97,7 @@ export function LogMealSheet({ view, tz, run }: { view: HomeView; tz: string; ru
                     {st?.eaten ? (
                       <span className="flex flex-col items-center leading-tight">
                         <span className="flex items-center gap-1">
-                          <Check aria-hidden className="size-4" strokeWidth={2.6} /> {LABEL[m]}
+                          <CheckIcon aria-hidden className="size-4" weight="bold" /> {LABEL[m]}
                         </span>
                         <span className="tnum text-[0.8125rem] text-ink-soft">Logged {st.eatenLabel}</span>
                       </span>
@@ -151,9 +151,9 @@ export function LogMealSheet({ view, tz, run }: { view: HomeView; tz: string; ru
           <button
             type="submit"
             disabled={pending}
-            className="flex min-h-16 w-full items-center justify-center gap-2.5 rounded-full bg-ribbon-fill px-6 text-[1.1875rem] font-semibold text-ribbon-fill-ink transition-[background-color,transform] duration-150 active:scale-[0.985] active:bg-ribbon-press disabled:opacity-70"
+            className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-[14px] bg-ribbon-fill px-6 text-base font-semibold text-ribbon-fill-ink transition-[background-color,transform] duration-150 active:scale-[0.985] active:bg-ribbon-press disabled:opacity-70"
           >
-            <Utensils aria-hidden className="size-6" />
+            <ForkKnifeIcon aria-hidden className="size-6" />
             {effectiveWhen === "soon" ? `Eating ${LABEL[meal].toLowerCase()} soon` : `Log ${LABEL[meal].toLowerCase()}`}
           </button>
         </form>

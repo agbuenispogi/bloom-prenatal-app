@@ -1,6 +1,6 @@
 "use client";
 
-import { BellRing, Check, Share, SquarePlus } from "lucide-react";
+import { BellRingingIcon, CheckIcon, ExportIcon, PlusSquareIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { StateMark } from "@/components/day/marks";
@@ -55,7 +55,7 @@ function Primary({ onClick, children, disabled }: { onClick: () => void; childre
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex min-h-16 w-full items-center justify-center gap-2.5 rounded-full bg-ribbon-fill px-6 text-[1.1875rem] font-semibold text-ribbon-fill-ink transition-[background-color,transform] duration-150 active:scale-[0.985] active:bg-ribbon-press disabled:opacity-70"
+      className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-[14px] bg-ribbon-fill px-6 text-base font-semibold text-ribbon-fill-ink transition-[background-color,transform] duration-150 active:scale-[0.985] active:bg-ribbon-press disabled:opacity-70"
     >
       {children}
     </button>
@@ -142,13 +142,13 @@ export function OnboardingFlow({ name, vapidKey, save, todayHref = "/", calendar
           {!standalone && isIOS ? (
             <ol className="flex flex-col divide-y divide-rule/70 border-y border-rule/70">
               <li className="flex items-center gap-4 py-4">
-                <Share aria-hidden className="size-7 shrink-0 text-ink" />
+                <ExportIcon aria-hidden className="size-7 shrink-0 text-ink" />
                 <span>
                   Tap <strong className="font-semibold">Share</strong> in Safari&apos;s toolbar.
                 </span>
               </li>
               <li className="flex items-center gap-4 py-4">
-                <SquarePlus aria-hidden className="size-7 shrink-0 text-ink" />
+                <PlusSquareIcon aria-hidden className="size-7 shrink-0 text-ink" />
                 <span>
                   Choose <strong className="font-semibold">Add to Home Screen</strong>, then Add.
                 </span>
@@ -201,7 +201,7 @@ export function OnboardingFlow({ name, vapidKey, save, todayHref = "/", calendar
           <div role="status" className="text-[1.0625rem]">
             {alarm === "on" ? (
               <p className="flex items-center gap-2 text-ink">
-                <Check aria-hidden className="size-5" /> Alarms are on for this phone.
+                <CheckIcon aria-hidden className="size-5" /> Alarms are on for this phone.
               </p>
             ) : alarm === "denied" ? (
               <p className="text-pretty text-ink">
@@ -221,7 +221,7 @@ export function OnboardingFlow({ name, vapidKey, save, todayHref = "/", calendar
               <Primary onClick={() => setStep("test")}>Next: try it</Primary>
             ) : (
               <Primary onClick={turnOnAlarms} disabled={alarm === "working"}>
-                <BellRing aria-hidden className="size-6" />
+                <BellRingingIcon aria-hidden className="size-6" />
                 Turn on alarms
               </Primary>
             )}
@@ -262,7 +262,7 @@ export function OnboardingFlow({ name, vapidKey, save, todayHref = "/", calendar
           <div className="mt-auto">
             <Link
               href={todayHref}
-              className="flex min-h-16 w-full items-center justify-center rounded-full bg-ribbon-fill px-6 text-[1.1875rem] font-semibold text-ribbon-fill-ink"
+              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] bg-ribbon-fill px-6 text-base font-semibold text-ribbon-fill-ink"
             >
               Open today&apos;s page
             </Link>

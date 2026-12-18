@@ -1,7 +1,7 @@
 "use client";
 
 import { formatInTimeZone } from "date-fns-tz";
-import { Snowflake } from "lucide-react";
+import { SnowflakeIcon } from "@phosphor-icons/react/ssr";
 import { useCallback, useEffect, useState } from "react";
 import type { DayAction, DayActionResult, HomeView as View, NextUpView, TimelineRow } from "@/lib/view/home";
 import { AlarmPrompt } from "./alarm-prompt";
@@ -65,13 +65,13 @@ export function HomeView({
     <div className="mx-auto w-full max-w-[1120px] pb-[max(2rem,env(safe-area-inset-bottom))]">
       <header className="flex items-start justify-between gap-4 px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-4 sm:px-6">
         <div>
-          <h1 className="font-serif text-[1.875rem] leading-tight">{view.dateLabel}</h1>
-          {view.weekLabel ? <p className="mt-1.5 inline-flex rounded-full bg-lemon px-3 py-1 font-serif text-[0.9375rem] font-medium text-ink">{view.weekLabel}</p> : null}
+          <h1 className="font-serif text-[1.625rem] leading-tight">{view.dateLabel}</h1>
+          {view.weekLabel ? <p className="mt-1 text-[0.9375rem] text-ink-soft">{view.weekLabel}</p> : null}
           {view.snowflake ? (
             <a href={view.snowflake.href} target="_blank" rel="noopener" className="mt-1 inline-flex min-h-10 items-center gap-1.5 text-[0.9375rem] text-ink-soft underline decoration-rule underline-offset-4">
-              <Snowflake aria-hidden className="size-4 shrink-0" />
+              <SnowflakeIcon aria-hidden className="size-4 shrink-0" />
               <span>
-                Baby Snowflake{view.snowflake.week ? ` · Week ${view.snowflake.week}` : ""}: {view.snowflake.title}
+                Baby Snowflake{view.snowflake.week ? `, week ${view.snowflake.week}` : ""}: {view.snowflake.title}
               </span>
             </a>
           ) : null}
@@ -79,8 +79,8 @@ export function HomeView({
 
       </header>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-7 md:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] md:items-start md:gap-10 md:px-6">
-        <div className="px-3 md:sticky md:top-6 md:px-0">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] md:items-start md:gap-10 md:px-6">
+        <div className="px-5 sm:px-6 md:sticky md:top-6 md:px-0">
           <NextUpCard
             key={shown.key}
             view={shown}

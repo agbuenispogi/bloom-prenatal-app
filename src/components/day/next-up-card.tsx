@@ -1,10 +1,10 @@
 "use client";
 
-import { AlarmClock, Check, Moon, Utensils } from "lucide-react";
+import { AlarmIcon, CheckIcon, MoonIcon, ForkKnifeIcon } from "@phosphor-icons/react/ssr";
 import { useId, useState } from "react";
 import type { DayAction, DayActionResult, NextUpView } from "@/lib/view/home";
 import { Countdown } from "./countdown";
-import { InkCheck, MedTab } from "./marks";
+import { InkCheck } from "./marks";
 
 type Panel = "none" | "snooze" | "skip" | "time";
 type RunAction = (action: DayAction) => Promise<DayActionResult>;
@@ -25,21 +25,22 @@ function PrimaryButton({ children, onClick, disabled }: { children: React.ReactN
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex min-h-16 w-full items-center justify-center gap-2.5 rounded-full bg-ribbon-fill px-6 font-serif text-[1.25rem] text-ribbon-fill-ink soft-shadow transition-transform duration-150 active:scale-[0.985] disabled:opacity-70"
+      className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-ribbon-fill px-5 text-base font-semibold text-ribbon-fill-ink transition-transform duration-150 active:scale-[0.98] disabled:opacity-70"
     >
       {children}
     </button>
   );
 }
 
-function QuietButton({ children, onClick, pressed, disabled }: { children: React.ReactNode; onClick: () => void; pressed?: boolean; disabled?: boolean }) {
+function QuietButton({ children, onClick, pressed, disabled, label }: { children: React.ReactNode; onClick: () => void; pressed?: boolean; disabled?: boolean; label?: string }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={pressed}
+      aria-label={label}
       disabled={disabled}
-      className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border-2 border-cloth-rule bg-transparent px-4 font-serif text-base font-medium text-cloth-ink transition-colors duration-150 active:bg-paper-sunk aria-pressed:bg-paper-sunk disabled:opacity-60"
+      className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-[14px] border border-cloth-rule bg-transparent px-4 text-base font-semibold text-cloth-ink transition-[background-color,transform] duration-150 active:scale-[0.98] active:bg-paper-sunk aria-pressed:bg-paper-sunk disabled:opacity-60"
     >
       {children}
     </button>
@@ -97,94 +98,84 @@ export function NextUpCard({
   let sub: string | null = view.detail;
   if (view.kind === "take" && view.medName) {
     title = view.medName;
-    sub = [view.why, view.doseLabel].filter(Boolean).join(" · ");
+    sub = [view.doseLabel, view.why].filter(Boolean).join(", ");
   } else if (view.kind === "prep_meal") {
     sub = view.hasPreMealDose ? `Take ${view.medName} now, then eat in ${view.leadMin} min` : "Log it when you start eating";
   } else if (view.kind === "bedtime") {
-    sub = `${view.medName} at bedtime · ${view.doseLabel}`;
+    sub = `${view.medName} at bedtime, ${view.doseLabel}`;
   }
 
   return (
     <section
       aria-labelledby={headingId}
       aria-busy={pending}
-      className={`cloth settle-in relative flex ${view.kind === "all_done" ? "" : "min-h-[min(55svh,32rem)]"} flex-col overflow-hidden rounded-[26px] px-6 pt-7 pb-6 text-cloth-ink md:min-h-0`}
+      className="cloth settle-in relative flex flex-col overflow-hidden rounded-[20px] p-5 text-cloth-ink"
     >
-      {/* The pink-to-lilac band along the card's top edge, as on the family site's cards. */}
-      <span aria-hidden className="wash absolute inset-x-0 top-0 h-1.5" />
-      <h2 className="font-serif text-[0.8125rem] font-medium tracking-[0.06em] text-cloth-soft uppercase">Next up</h2>
-
-      <div className="mt-2 flex items-start gap-3">
-        {view.kind !== "all_done" && view.kind !== "eat" ? <MedTab tab={view.tab} className="mt-2" /> : null}
+      <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p id={headingId} className="font-serif text-[2.125rem] leading-[1.1] tracking-[-0.01em] text-balance">
+          <h2 className="mb-1 text-[0.875rem] font-medium text-ribbon">Next up</h2>
+          <p id={headingId} className="font-serif text-[1.875rem] leading-[1.1] tracking-[-0.025em] text-balance">
             {title}
           </p>
-          {sub ? <p className="mt-1.5 text-[1.0625rem] text-pretty text-cloth-soft">{sub}</p> : null}
+          {sub ? <p className="mt-1.5 text-[0.9375rem] text-pretty text-cloth-soft">{sub}</p> : null}
         </div>
+        {showBigTime ? (
+          <div className="shrink-0 text-right">
+            <p className="tnum text-[1.875rem] leading-[1.1] font-medium tracking-[-0.03em]">{view.timeLabel!.replace(/\s?[AP]M$/, "")}</p>
+            <p className={`mt-1 text-[0.875rem] ${view.overdue ? "text-cloth-ink" : "text-cloth-soft"}`}>
+              {view.timeLabel!.slice(-2)}, {view.estimated ? "about " : null}
+              <Countdown at={view.at!} serverNow={serverNow} />
+            </p>
+          </div>
+        ) : null}
       </div>
 
-      {showBigTime ? (
-        <div className="mt-6">
-          <p className="font-serif text-[4.25rem] leading-none tracking-[-0.02em]">
-            {view.timeLabel!.replace(/\s?[AP]M$/, "")}
-            <span className="ml-2 text-[1.75rem] tracking-normal">{view.timeLabel!.slice(-2)}</span>
-          </p>
-          <p className={`mt-2 text-lg ${view.overdue ? "text-cloth-ink" : "text-cloth-soft"}`}>
-            {view.estimated ? `${view.kind === "prep_meal" ? "Suggested" : "About this time"} · ` : null}
-            <Countdown at={view.at!} serverNow={serverNow} />
-          </p>
-        </div>
-      ) : null}
-
-      {view.overdue ? <p className="mt-2 text-base text-cloth-soft">Whenever you&apos;re ready. Late is still good.</p> : null}
+      {view.overdue ? <p className="mt-3 text-[0.9375rem] text-cloth-soft">Whenever you&apos;re ready. Late is still good.</p> : null}
 
       {inked ? (
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-card/90" role="status">
-          <InkCheck className="h-24 w-32 text-ribbon" />
-          <p className="settle-in font-serif text-2xl">{inked}</p>
+          <InkCheck className="h-16 w-24 text-ribbon" />
+          <p className="settle-in font-serif text-xl">{inked}</p>
         </div>
       ) : null}
 
       {error ? (
-        <p role="alert" className="mt-4 rounded-[16px] bg-paper-sunk px-4 py-3 text-base text-ink">
+        <p role="alert" className="mt-4 rounded-[12px] bg-paper-sunk px-4 py-3 text-base text-ink">
           {error}
         </p>
       ) : null}
 
       {!canLog ? (
         view.kind === "all_done" ? null : (
-          <p className="mt-auto border-t border-cloth-rule pt-4 text-base text-cloth-soft">
+          <p className="mt-4 border-t border-cloth-rule pt-4 text-[0.9375rem] text-cloth-soft">
             {role === "caregiver" ? "She logs this one. You'll get the same reminder." : "Logging is turned off for this account."}
           </p>
         )
       ) : (
-        <div className="mt-auto flex flex-col gap-3 pt-7">
+        <div className="mt-5 flex flex-col gap-2">
           {view.kind === "take" && ref ? (
             <>
-              <PrimaryButton onClick={() => act({ type: "take", ...ref }, `${view.medName} logged`)} disabled={pending}>
-                <Check aria-hidden className="size-6" strokeWidth={2.5} />
-                Done
-              </PrimaryButton>
-              {panel === "none" ? (
-                <div className="flex gap-3">
-                  <QuietButton onClick={() => setPanel("snooze")} disabled={pending}>
-                    <AlarmClock aria-hidden className="size-5" /> Snooze
-                  </QuietButton>
-                  <QuietButton onClick={() => setPanel("skip")} disabled={pending}>
-                    Skip
-                  </QuietButton>
-                </div>
-              ) : null}
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2">
+                <PrimaryButton onClick={() => act({ type: "take", ...ref }, `${view.medName} logged`)} disabled={pending}>
+                  <CheckIcon aria-hidden className="size-5" weight="bold" />
+                  Done
+                </PrimaryButton>
+                <QuietButton onClick={() => setPanel(panel === "snooze" ? "none" : "snooze")} pressed={panel === "snooze"} disabled={pending} label="Snooze">
+                  <AlarmIcon aria-hidden className="size-5" />
+                </QuietButton>
+                <QuietButton onClick={() => setPanel(panel === "skip" ? "none" : "skip")} pressed={panel === "skip"} disabled={pending}>
+                  Skip
+                </QuietButton>
+              </div>
               {panel === "none" && calendarHref && view.at && new Date(view.at) > new Date(serverNow) ? (
-                <a href={calendarHref} className="flex min-h-12 items-center justify-center text-base text-cloth-soft underline">
+                <a href={calendarHref} className="flex min-h-11 items-center justify-center text-[0.9375rem] text-cloth-soft underline">
                   Add an alarm to my calendar
                 </a>
               ) : null}
               {panel === "snooze" ? (
-                <fieldset className="flex flex-col gap-2">
-                  <legend className="mb-2 text-base text-cloth-soft">Remind me again in</legend>
-                  <div className="flex gap-3">
+                <fieldset className="mt-2 flex flex-col gap-2">
+                  <legend className="mb-2 text-[0.875rem] font-medium text-cloth-soft">Remind me again in</legend>
+                  <div className="flex gap-2">
                     {([10, 20, 30] as const).map((m) => (
                       <QuietButton key={m} onClick={() => act({ type: "snooze", ...ref, minutes: m })} disabled={pending}>
                         <span className="tnum">{m} min</span>
@@ -198,25 +189,25 @@ export function NextUpCard({
               ) : null}
               {panel === "skip" ? (
                 <form
-                  className="flex flex-col gap-3"
+                  className="mt-2 flex flex-col gap-3"
                   onSubmit={(e) => {
                     e.preventDefault();
                     act({ type: "skip", ...ref, reason: reason || undefined });
                   }}
                 >
-                  <label className="flex flex-col gap-1.5 text-base text-cloth-soft">
+                  <label className="flex flex-col gap-1.5 text-[0.875rem] font-medium text-cloth-soft">
                     Reason (optional)
                     <input
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
                       maxLength={200}
                       placeholder="e.g. felt nauseous"
-                      className="min-h-12 rounded-[16px] border border-cloth-rule bg-paper px-4 text-base text-ink placeholder:text-ink-soft"
+                      className="min-h-12 rounded-[12px] border border-cloth-rule bg-paper px-4 text-base text-ink placeholder:text-ink-soft"
                     />
                   </label>
-                  <div className="flex gap-3">
+                  <div className="flex gap-2">
                     <QuietButton onClick={() => setPanel("none")}>Keep it</QuietButton>
-                    <button type="submit" disabled={pending} className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-cloth-ink px-4 text-base font-semibold text-cloth">
+                    <button type="submit" disabled={pending} className="flex min-h-[52px] flex-1 items-center justify-center rounded-[14px] bg-cloth-ink px-4 text-base font-semibold text-cloth">
                       Skip this dose
                     </button>
                   </div>
@@ -229,19 +220,19 @@ export function NextUpCard({
             <>
               {view.hasPreMealDose ? (
                 <PrimaryButton onClick={() => act({ type: "intend", meal: view.meal! }, `${view.medName} logged`)} disabled={pending}>
-                  <Utensils aria-hidden className="size-5" />
+                  <ForkKnifeIcon aria-hidden className="size-5" />
                   I&apos;m eating in ~{view.leadMin} min
                 </PrimaryButton>
               ) : (
                 <PrimaryButton onClick={() => act({ type: "eat", meal: view.meal! }, `${capitalize(view.meal!)} logged`)} disabled={pending}>
-                  <Utensils aria-hidden className="size-5" />
+                  <ForkKnifeIcon aria-hidden className="size-5" />
                   Eating now
                 </PrimaryButton>
               )}
               {panel === "time" ? (
                 <fieldset>
-                  <legend className="mb-2 text-base text-cloth-soft">I&apos;ll eat in</legend>
-                  <div className="flex gap-3">
+                  <legend className="mb-2 text-[0.875rem] font-medium text-cloth-soft">I&apos;ll eat in</legend>
+                  <div className="flex gap-2">
                     {[15, 45, 60].map((m) => (
                       <QuietButton key={m} onClick={() => act({ type: "intend", meal: view.meal!, minutes: m }, view.hasPreMealDose ? `${view.medName} logged` : undefined)} disabled={pending}>
                         <span className="tnum">{m} min</span>
@@ -250,7 +241,7 @@ export function NextUpCard({
                   </div>
                 </fieldset>
               ) : (
-                <div className="flex gap-3">
+                <div className="flex gap-2">
                   {view.hasPreMealDose ? <QuietButton onClick={() => setPanel("time")}>Other time</QuietButton> : null}
                   {view.canSkip ? (
                     <QuietButton onClick={() => act({ type: "skipBreakfast" })} disabled={pending}>
@@ -264,7 +255,7 @@ export function NextUpCard({
 
           {view.kind === "eat" && view.meal ? (
             <PrimaryButton onClick={() => act({ type: "eat", meal: view.meal! }, `Enjoy your ${view.meal}`)} disabled={pending}>
-              <Utensils aria-hidden className="size-5" />
+              <ForkKnifeIcon aria-hidden className="size-5" />
               Eating now
             </PrimaryButton>
           ) : null}
@@ -272,7 +263,7 @@ export function NextUpCard({
           {view.kind === "bedtime" ? (
             <>
               <PrimaryButton onClick={() => act({ type: "bed" })} disabled={pending}>
-                <Moon aria-hidden className="size-5" />
+                <MoonIcon aria-hidden className="size-5" />
                 Going to bed
               </PrimaryButton>
               <QuietButton onClick={() => act({ type: "snack" })} disabled={pending}>

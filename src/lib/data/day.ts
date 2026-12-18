@@ -112,23 +112,40 @@ export function currentCareDate(household: Household, now: Date): CareDate {
 // Loads care days `from`..`to` (inclusive) in a fixed number of queries and runs the engine over each.
 export async function loadDays(supabase: Client, household: Household, profile: Pick<Profile, "role"> | null, now: Date, from: CareDate, to: CareDate): Promise<LoadedDay[]> {
   const settings = parseHouseholdSettings(household.tz, household.settings);
-  const [regimen, overrides, careDays] = await Promise.all([
+  // Everything in one parallel batch: logs are matched to their care day by date through the join,
+  // so they don't have to wait for the care_days query first.
+  const [regimen, overrides, careDays, mealRes, doseRes] = await Promise.all([
     loadRegimen(supabase, household.id),
     supabase.from("schedule_overrides").select("*").eq("household_id", household.id).gte("date", from).lte("date", to),
     supabase.from("care_days").select("*").eq("household_id", household.id).gte("date", from).lte("date", to),
+    supabase.from("meal_logs").select("*, care_days!inner(date)").eq("household_id", household.id).gte("care_days.date", from).lte("care_days.date", to),
+    supabase.from("dose_logs").select("*, care_days!inner(date)").eq("household_id", household.id).gte("care_days.date", from).lte("care_days.date", to),
   ]);
   if (overrides.error) throw overrides.error;
   if (careDays.error) throw careDays.error;
-
-  const ids = careDays.data.map((c) => c.id);
-  const [meals, doses] = ids.length
-    ? await Promise.all([
-        supabase.from("meal_logs").select("*").eq("household_id", household.id).in("care_day_id", ids),
-        supabase.from("dose_logs").select("*").eq("household_id", household.id).in("care_day_id", ids),
-      ])
-    : [{ data: [] as Row<"meal_logs">[], error: null }, { data: [] as Row<"dose_logs">[], error: null }];
-  if (meals.error) throw meals.error;
-  if (doses.error) throw doses.error;
+  const strip = <T extends { care_days?: unknown }>(rows: T[]) =>
+    rows.map((r) => {
+      const row: Partial<T> = { ...r };
+      delete row.care_days; // the join was only there to filter by date
+      return row;
+    });
+  let meals = { data: strip(mealRes.data ?? []) as Row<"meal_logs">[] };
+  let doses = { data: strip(doseRes.data ?? []) as Row<"dose_logs">[] };
+  if (mealRes.error || doseRes.error) {
+    // Safety net: if the joined query is ever refused, fall back to the two-step lookup by care day id.
+    console.error("day logs join failed, using fallback", mealRes.error ?? doseRes.error);
+    const ids = careDays.data.map((c) => c.id);
+    const [m, d] = ids.length
+      ? await Promise.all([
+          supabase.from("meal_logs").select("*").eq("household_id", household.id).in("care_day_id", ids),
+          supabase.from("dose_logs").select("*").eq("household_id", household.id).in("care_day_id", ids),
+        ])
+      : [{ data: [] as Row<"meal_logs">[], error: null }, { data: [] as Row<"dose_logs">[], error: null }];
+    if (m.error) throw m.error;
+    if (d.error) throw d.error;
+    meals = { data: m.data };
+    doses = { data: d.data };
+  }
 
   const canLog = profile?.role === "patient" || settings.caregiverCanLog;
   const out: LoadedDay[] = [];

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlarmClock, Check } from "lucide-react";
+import { AlarmIcon, CheckIcon } from "@phosphor-icons/react/ssr";
 import { useEffect, useRef, useState } from "react";
 import type { DayAction, DayActionResult, NextUpView } from "@/lib/view/home";
 import { MedTab } from "./marks";
@@ -65,7 +65,7 @@ export function AlarmPrompt({ view, run, onClose }: { view: NextUpView; run: (a:
           </h2>
         </div>
         <p id="alarm-why" className="mt-2 text-[1.1875rem] text-ink-soft">
-          {[view.why, view.doseLabel].filter(Boolean).join(" · ")}
+          {[view.doseLabel, view.why].filter(Boolean).join(", ")}
         </p>
         <p className="mt-8 font-serif text-[4.25rem] leading-none">
           {view.timeLabel?.replace(/\s?[AP]M$/, "")}
@@ -82,9 +82,9 @@ export function AlarmPrompt({ view, run, onClose }: { view: NextUpView; run: (a:
             type="button"
             disabled={pending}
             onClick={() => act({ type: "take", ...ref })}
-            className="flex min-h-16 w-full items-center justify-center gap-2.5 rounded-full bg-ribbon-fill px-6 text-[1.1875rem] font-semibold text-ribbon-fill-ink active:bg-ribbon-press disabled:opacity-70"
+            className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-[14px] bg-ribbon-fill px-6 text-base font-semibold text-ribbon-fill-ink active:bg-ribbon-press disabled:opacity-70"
           >
-            <Check aria-hidden className="size-6" strokeWidth={2.5} /> Done
+            <CheckIcon aria-hidden className="size-6" weight="bold" /> Done
           </button>
           <button
             type="button"
@@ -92,7 +92,7 @@ export function AlarmPrompt({ view, run, onClose }: { view: NextUpView; run: (a:
             onClick={() => act({ type: "snooze", ...ref, minutes: 10 })}
             className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[14px] border border-rule text-base font-medium text-ink"
           >
-            <AlarmClock aria-hidden className="size-5" /> Snooze 10 min
+            <AlarmIcon aria-hidden className="size-5" /> Snooze 10 min
           </button>
           <button type="button" onClick={onClose} className="min-h-12 text-base text-ink-soft underline">
             Not now

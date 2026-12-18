@@ -2,12 +2,12 @@ import { Body, Button, Column, Container, Head, Heading, Hr, Html, Preview, Row,
 import type { SummaryPayload } from "@/lib/summary/daily";
 
 // The 9 AM email: yesterday's journal page, in the app's voice. Inline styles for email clients.
-const paper = "#fffbfd";
-const ink = "#5b4664";
-const soft = "#6a5673";
-const satin = "#ffc4dc";
-const rule = "#f1dce7";
-const serif = "'Young Serif', Georgia, 'Times New Roman', serif";
+const paper = "#f4f4f5";
+const ink = "#18181b";
+const soft = "#5f5f68";
+const satin = "#b4235f";
+const rule = "#e4e4e7";
+const serif = "Geist, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
 const sans = "'Atkinson Hyperlegible Next', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 const tnum = { fontVariantNumeric: "tabular-nums" as const };
 
@@ -28,7 +28,7 @@ export function SummaryEmail({ summary: s, recipientName, appUrl }: { summary: S
         <Container style={{ maxWidth: 520, margin: "0 auto", padding: "0 20px" }}>
           <Text style={{ fontFamily: serif, fontSize: 18, margin: "0 0 20px", color: soft }}>Bloom</Text>
           <Text style={{ fontSize: 16, margin: "0 0 4px", color: soft }}>Good morning, {recipientName}.</Text>
-          <Heading as="h1" style={{ fontFamily: serif, fontWeight: 400, fontSize: 30, lineHeight: "1.15", margin: "0 0 4px" }}>
+          <Heading as="h1" style={{ fontFamily: serif, fontWeight: 600, fontSize: 30, lineHeight: "1.15", margin: "0 0 4px" }}>
             Yesterday&apos;s page
           </Heading>
           <Text style={{ fontSize: 16, margin: "0 0 20px", color: soft }}>
@@ -76,7 +76,7 @@ export function SummaryEmail({ summary: s, recipientName, appUrl }: { summary: S
           )}
 
           <Section style={{ margin: "28px 0" }}>
-            <Button href={appUrl} style={{ backgroundColor: satin, color: "#4a3553", fontSize: 17, fontWeight: 600, padding: "16px 24px", borderRadius: 999, display: "block", textAlign: "center" }}>
+            <Button href={appUrl} style={{ backgroundColor: satin, color: "#ffffff", fontSize: 17, fontWeight: 600, padding: "16px 24px", borderRadius: 14, display: "block", textAlign: "center" }}>
               Open Bloom
             </Button>
           </Section>

@@ -72,7 +72,7 @@ export function SubmitButton({
   const { pending } = useFormStatus();
   const look =
     variant === "primary"
-      ? "min-h-14 rounded-full bg-ribbon-fill px-6 text-[1.0625rem] font-semibold text-ribbon-fill-ink active:bg-ribbon-press"
+      ? "min-h-14 rounded-[14px] bg-ribbon-fill px-6 text-base font-semibold text-ribbon-fill-ink active:bg-ribbon-press"
       : "min-h-12 rounded-[14px] border border-rule px-5 text-base font-medium text-ink";
   return (
     <button type="submit" name={name} value={value} disabled={pending} aria-busy={pending} className={`${look} transition-[background-color,transform] duration-150 active:scale-[0.985] disabled:opacity-60`}>

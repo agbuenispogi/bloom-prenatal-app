@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { CaretLeftIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
 // Shared chrome for settings sub-pages: a back link and a serif title, on the journal page.
@@ -7,7 +7,7 @@ export function SettingsPage({ title, intro, back = "/settings", children }: { t
     <div className="mx-auto w-full max-w-[640px] px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-12 sm:px-6">
       <header className="pb-6">
         <Link href={back} className="-ml-2 inline-flex min-h-12 items-center gap-1 px-2 text-base text-ink-soft">
-          <ChevronLeft aria-hidden className="size-5" /> Settings
+          <CaretLeftIcon aria-hidden className="size-5" /> Settings
         </Link>
         <h1 className="font-serif text-[1.75rem] leading-tight">{title}</h1>
         {intro ? <p className="mt-1 text-base text-pretty text-ink-soft">{intro}</p> : null}

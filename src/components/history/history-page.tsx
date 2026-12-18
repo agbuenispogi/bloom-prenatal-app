@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { CaretRightIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import type { HistoryView } from "@/lib/view/history";
 import { AdherenceRing } from "./adherence-ring";
@@ -19,7 +19,7 @@ export function HistoryPage({ view, hrefFor, emailNote }: { view: HistoryView; h
               Yesterday
             </h2>
             <Link href={hrefFor(view.yesterday.careDate)} className="flex min-h-12 items-center gap-1 text-base text-ink underline">
-              See the page <ChevronRight aria-hidden className="size-4" />
+              See the page <CaretRightIcon aria-hidden className="size-4" />
             </Link>
           </div>
           <p className="-mt-3 text-base text-ink-soft">
@@ -44,7 +44,7 @@ export function HistoryPage({ view, hrefFor, emailNote }: { view: HistoryView; h
                 <Link href={hrefFor(d.careDate)} className="flex min-h-16 items-center gap-4 py-3">
                   {d.empty ? (
                     <span aria-hidden className="flex size-11 items-center justify-center rounded-full border border-dashed border-rule text-ink-soft">
-                      –
+                      -
                     </span>
                   ) : (
                     <AdherenceRing pct={d.summary.adherencePct} size={44} label={`${d.summary.adherencePct}% on time`} />
@@ -57,7 +57,7 @@ export function HistoryPage({ view, hrefFor, emailNote }: { view: HistoryView; h
                         : [shortTally(d), d.summary.servingsMissed ? `no ${d.summary.servings.filter((x) => x.missed).map((x) => x.name).join(", ")}` : null].filter(Boolean).join(" · ")}
                     </span>
                   </span>
-                  <ChevronRight aria-hidden className="size-5 text-ink-soft" />
+                  <CaretRightIcon aria-hidden className="size-5 text-ink-soft" />
                 </Link>
               </li>
             ))}

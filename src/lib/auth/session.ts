@@ -25,15 +25,23 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
 });
 
 // For pages that need a household member. Signed-out → /login; signed-in without household → /welcome.
+// One query fetches the profile and its household together (one round trip, not two), once per request.
+const loadMember = cache(async (): Promise<{ profile: Profile; household: Household } | null> => {
+  const user = await getAuthUser();
+  if (!user) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("profiles").select("*, household:households(*)").eq("id", user.id).maybeSingle();
+  if (!data) return null;
+  const { household, ...profile } = data as Profile & { household: Household | null };
+  return household ? { profile: profile as Profile, household } : null;
+});
+
 export async function requireMember(): Promise<{ profile: Profile; household: Household }> {
   const user = await getAuthUser();
   if (!user) redirect("/login");
-  const profile = await getProfile();
-  if (!profile) redirect("/welcome");
-  const supabase = await createClient();
-  const { data: household } = await supabase.from("households").select("*").eq("id", profile.household_id).single();
-  if (!household) redirect("/welcome");
-  return { profile, household };
+  const member = await loadMember();
+  if (!member) redirect("/welcome");
+  return member;
 }
 
 export async function requireUser() {

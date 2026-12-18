@@ -1,56 +1,29 @@
+import { AlarmIcon, CheckCircleIcon, CircleIcon, ProhibitIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
 import type { ItemState } from "@/lib/engine";
 import type { Tab } from "@/lib/view/home";
 
-// Each medicine's pastel swatch.
+// Each medicine's colour swatch (Settings).
 export function MedTab({ tab, className = "" }: { tab: Tab; className?: string }) {
   return <span aria-hidden className={`inline-block h-6 w-2.5 shrink-0 rounded-full ${className}`} style={{ background: `var(--tab-${tab})` }} />;
 }
 
-// State is carried by form, not colour alone: solid ink = done, dashed = upcoming, ringed = due,
-// struck = skipped, hollow = missed, dotted = snoozed.
+// State is carried by form, not colour alone: filled check = done, ring = coming up, "Now" = due,
+// clock = snoozed, slashed = skipped, warning = missed.
 export function StateMark({ state }: { state: ItemState }) {
-  const common = { width: 22, height: 22, viewBox: "0 0 22 22", "aria-hidden": true as const };
+  const c = "size-[22px] shrink-0";
   switch (state) {
     case "done":
-      // A soft mint dot with a check, as on the family site.
-      return (
-        <svg {...common}>
-          <circle cx="11" cy="11" r="11" fill="var(--mint)" />
-          <path d="M6.5 11.4l3 3 6-6.4" fill="none" stroke="var(--mint-ink)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
+      return <CheckCircleIcon aria-hidden weight="fill" className={`${c} text-ribbon`} />;
     case "due":
-      return (
-        <svg {...common}>
-          <circle cx="11" cy="11" r="9.5" fill="none" stroke="var(--ribbon)" strokeWidth="2.5" />
-          <circle cx="11" cy="11" r="4" fill="var(--ribbon)" />
-        </svg>
-      );
+      return <span className="text-[0.8125rem] font-semibold text-ribbon">Now</span>;
     case "snoozed":
-      return (
-        <svg {...common}>
-          <circle cx="11" cy="11" r="9.25" fill="none" stroke="var(--ribbon)" strokeWidth="1.75" strokeDasharray="1.5 3" strokeLinecap="round" />
-        </svg>
-      );
+      return <AlarmIcon aria-hidden className={`${c} text-ribbon`} />;
     case "skipped":
-      return (
-        <svg {...common}>
-          <circle cx="11" cy="11" r="9.25" fill="none" stroke="var(--ink-soft)" strokeWidth="1.5" />
-          <path d="M5 17 17 5" stroke="var(--ink-soft)" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      );
+      return <ProhibitIcon aria-hidden className={`${c} text-ink-soft`} />;
     case "missed":
-      return (
-        <svg {...common}>
-          <circle cx="11" cy="11" r="9.25" fill="none" stroke="var(--ink-soft)" strokeWidth="1.5" />
-        </svg>
-      );
+      return <WarningCircleIcon aria-hidden className={`${c} text-warn`} />;
     default:
-      return (
-        <svg {...common}>
-          <circle cx="11" cy="11" r="9.25" fill="none" stroke="var(--ink-soft)" strokeWidth="1.5" strokeDasharray="3.2 2.6" />
-        </svg>
-      );
+      return <CircleIcon aria-hidden className={`${c} text-ink-soft`} />;
   }
 }
 

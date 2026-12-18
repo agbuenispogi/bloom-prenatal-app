@@ -276,7 +276,7 @@ export function toHomeView(
   return {
     careDate: schedule.careDate,
     dateLabel,
-    weekLabel: week ? `Week ${week.weeks}${week.days ? ` · day ${week.days}` : ""}` : null,
+    weekLabel: week ? `Week ${week.weeks}${week.days ? `, day ${week.days}` : ""}` : null,
     now: now.toISOString(),
     nextUp,
     rows,

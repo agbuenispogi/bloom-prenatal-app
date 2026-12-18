@@ -36,7 +36,7 @@ test.describe("the care-day loop", () => {
 
     // The finished page: nothing due, the bedtime dose is inked, Anmum counted.
     await expect(page.getByText("Due now")).toHaveCount(0);
-    await expect(page.getByLabel("Any time today")).toContainText("1 of 1–2 today");
+    await expect(page.getByLabel("Any time today")).toContainText("1 of 1-2 today");
   });
 
   test("snooze moves the dose; skip records her reason on the page", async ({ page }) => {
@@ -68,7 +68,7 @@ test.describe("the care-day loop", () => {
   test("Anmum: one tap adds a glass", async ({ page }) => {
     await openHome(page, "s=morning");
     await page.getByRole("button", { name: /Had a glass/ }).click();
-    await expect(page.getByLabel("Any time today")).toContainText("1 of 1–2 today");
+    await expect(page.getByLabel("Any time today")).toContainText("1 of 1-2 today");
   });
 
   test("the in-app alarm: Done from the full-screen prompt logs the dose", async ({ page }) => {

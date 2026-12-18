@@ -1,9 +1,9 @@
-// "Now" on Today: a soft pink pill with a line fading out across the page, like the family site's dividers.
+// "Now" on Today: a thin accent line between the rows that are past and the ones still to come.
 export function Ribbon({ label }: { label: string }) {
   return (
-    <li aria-label={`Now, ${label}`} className="my-1 flex items-center gap-2.5">
-      <span className="tnum shrink-0 rounded-full bg-ribbon-fill px-3.5 py-1 font-serif text-[0.9375rem] font-medium text-ribbon-fill-ink">Now · {label}</span>
-      <span aria-hidden className="h-0.5 flex-1 rounded-full bg-gradient-to-r from-[var(--fill-a)] to-transparent" />
+    <li aria-label={`Now, ${label}`} className="flex items-center gap-2.5 border-t border-rule px-4 py-1.5 first:border-t-0">
+      <span className="tnum shrink-0 font-mono text-[0.8125rem] font-medium text-ribbon">Now {label}</span>
+      <span aria-hidden className="h-px flex-1 bg-ribbon/50" />
     </li>
   );
 }

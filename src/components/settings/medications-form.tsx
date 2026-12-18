@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { CaretDownIcon } from "@phosphor-icons/react/ssr";
 import { useActionState, useState } from "react";
 import { Field, FormMessage, SubmitButton } from "@/components/form";
 import type { FormAction, MedData, RuleData } from "./types";
@@ -29,7 +29,7 @@ export function describeRule(r: RuleData): string {
     case "bedtime":
       return "at bedtime";
     case "daily_count":
-      return `${r.minPerDay === r.maxPerDay ? r.maxPerDay : `${r.minPerDay}–${r.maxPerDay}`} a day, reminder by ${r.deadline ?? "21:00"}`;
+      return `${r.minPerDay === r.maxPerDay ? r.maxPerDay : `${r.minPerDay}-${r.maxPerDay}`} a day, reminder by ${r.deadline ?? "21:00"}`;
   }
 }
 
@@ -89,9 +89,9 @@ function MedicationEditor({ med, action, viewer }: { med: MedData; action: FormA
         <span aria-hidden className="h-6 w-2.5 shrink-0 rounded-[3px]" style={{ background: `var(--tab-${med.color})` }} />
         <span className="min-w-0 flex-1">
           <span className={`block font-serif text-lg ${med.active ? "" : "text-ink-soft line-through"}`}>{med.name}</span>
-          <span className="block text-[0.9375rem] text-ink-soft">{med.rules.map(describeRule).join(" · ")}</span>
+          <span className="block text-[0.9375rem] text-ink-soft">{med.rules.map(describeRule).join("; ")}</span>
         </span>
-        <ChevronDown aria-hidden className="size-5 shrink-0 text-ink-soft transition-transform duration-200 group-open:rotate-180" />
+        <CaretDownIcon aria-hidden className="size-5 shrink-0 text-ink-soft transition-transform duration-200 group-open:rotate-180" />
       </summary>
       <form action={formAction} className="flex flex-col gap-4 pb-6">
         <input type="hidden" name="id" value={med.id} />
@@ -125,7 +125,7 @@ function AddMedication({ action }: { action: FormAction }) {
     <details className="group mt-8 rounded-[16px] border border-rule px-4">
       <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between font-serif text-lg [&::-webkit-details-marker]:hidden">
         Add a medicine
-        <ChevronDown aria-hidden className="size-5 text-ink-soft transition-transform duration-200 group-open:rotate-180" />
+        <CaretDownIcon aria-hidden className="size-5 text-ink-soft transition-transform duration-200 group-open:rotate-180" />
       </summary>
       <form action={formAction} className="flex flex-col gap-4 pb-5">
         <div className="grid grid-cols-[1fr_8rem] gap-3">

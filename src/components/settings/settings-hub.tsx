@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { CaretRightIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
 export interface HubItem {
@@ -21,7 +21,7 @@ export function SettingsHub({ items, footer, viewer = "patient" }: { items: HubI
                 <span className="block font-serif text-lg">{i.title}</span>
                 <span className="block text-[0.9375rem] text-pretty text-ink-soft">{i.detail}</span>
               </span>
-              <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-soft" />
+              <CaretRightIcon aria-hidden className="size-5 shrink-0 text-ink-soft" />
             </Link>
           </li>
         ))}

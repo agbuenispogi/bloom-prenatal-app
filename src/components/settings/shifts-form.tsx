@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { XIcon } from "@phosphor-icons/react/ssr";
 import { useActionState, useState, useTransition } from "react";
 import { Field, FormMessage, SubmitButton } from "@/components/form";
 import type { FormAction, OverrideData, ShiftDay } from "./types";
@@ -82,7 +82,7 @@ export function ShiftsForm({
                 <span className="min-w-0 flex-1">
                   <span className="block font-serif text-lg">{o.label}</span>
                   <span className="tnum block text-[0.9375rem] text-ink-soft">
-                    {o.isOff ? "Day off" : `${show(o.start)}–${show(o.end)}`}
+                    {o.isOff ? "Day off" : `${show(o.start)}-${show(o.end)}`}
                     {o.note ? ` · ${o.note}` : ""}
                   </span>
                 </span>
@@ -93,7 +93,7 @@ export function ShiftsForm({
                   aria-label={`Remove the change on ${o.label}`}
                   className="flex size-12 items-center justify-center rounded-full text-ink-soft"
                 >
-                  <X aria-hidden className="size-5" />
+                  <XIcon aria-hidden className="size-5" />
                 </button>
               </li>
             ))}

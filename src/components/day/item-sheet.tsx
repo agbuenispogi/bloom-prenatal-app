@@ -1,12 +1,12 @@
 "use client";
 
 import { formatInTimeZone } from "date-fns-tz";
-import { Check, Clock, RotateCcw, SkipForward, Utensils, X } from "lucide-react";
+import { CheckIcon, ClockIcon, ArrowCounterClockwiseIcon, SkipForwardIcon, ForkKnifeIcon, XIcon } from "@phosphor-icons/react/ssr";
 import { useEffect, useId, useRef, useState } from "react";
 import type { DayAction, DayActionResult, TimelineRow } from "@/lib/view/home";
 
-const btn = "flex min-h-14 w-full items-center gap-3 rounded-[18px] bg-card px-4 text-left text-[1.0625rem] font-semibold text-ink soft-shadow transition-colors duration-150 active:bg-paper-sunk";
-const primary = "flex min-h-16 w-full items-center justify-center gap-2.5 rounded-full bg-ribbon-fill px-6 font-serif text-[1.25rem] text-ribbon-fill-ink soft-shadow transition-transform duration-150 active:scale-[0.985]";
+const btn = "flex min-h-14 w-full items-center gap-3 rounded-[14px] bg-card px-4 text-left text-base font-semibold text-ink soft-shadow transition-colors duration-150 active:bg-paper-sunk";
+const primary = "flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-[14px] bg-ribbon-fill px-6 text-base font-semibold text-ribbon-fill-ink soft-shadow transition-transform duration-150 active:scale-[0.985]";
 
 // Tap any row on Today to log it, in any order: taken now, taken earlier, skip, or put it back to "not yet".
 export function ItemSheet({ row, tz, now, run, onClose }: { row: TimelineRow | null; tz: string; now: string; run: (a: DayAction) => Promise<DayActionResult>; onClose: () => void }) {
@@ -60,7 +60,7 @@ export function ItemSheet({ row, tz, now, run, onClose }: { row: TimelineRow | n
     <dialog
       ref={dialog}
       aria-labelledby={titleId}
-      className="m-0 mt-auto w-full max-w-none rounded-t-[28px] border-t border-rule bg-paper p-0 text-ink backdrop:bg-[rgb(91_70_100/0.4)] sm:m-auto sm:max-w-md sm:rounded-[28px] sm:border"
+      className="m-0 mt-auto w-full max-w-none rounded-t-[24px] border-t border-rule bg-paper p-0 text-ink backdrop:bg-[rgb(24_24_27/0.4)] sm:m-auto sm:max-w-md sm:rounded-[20px] sm:border"
     >
       {r ? (
         <div className="settle-in flex flex-col gap-5 px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
@@ -70,23 +70,23 @@ export function ItemSheet({ row, tz, now, run, onClose }: { row: TimelineRow | n
                 {r.title}
               </h2>
               <p className="text-base text-ink-soft">
-                {[r.note, done && loggedLabel ? `${verb} at ${loggedLabel}` : r.state === "skipped" ? "Skipped" : r.timeLabel ? `${r.estimated ? "About " : ""}${r.timeLabel}` : null].filter(Boolean).join(" · ")}
+                {[r.note, done && loggedLabel ? `${verb} at ${loggedLabel}` : r.state === "skipped" ? "Skipped" : r.timeLabel ? `${r.estimated ? "About " : ""}${r.timeLabel}` : null].filter(Boolean).join(", ")}
               </p>
             </div>
             <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className="-mr-2 flex size-12 shrink-0 items-center justify-center rounded-full text-ink-soft">
-              <X aria-hidden className="size-6" />
+              <XIcon aria-hidden className="size-6" />
             </button>
           </div>
 
           {isSnack ? (
             <button type="button" className={btn} onClick={() => r.loggedAt && act({ type: "removeSnack", eatenAt: r.loggedAt })}>
-              <RotateCcw aria-hidden className="size-5 text-ink-soft" /> Remove this snack
+              <ArrowCounterClockwiseIcon aria-hidden className="size-5 text-ink-soft" /> Remove this snack
             </button>
           ) : (
             <div className="flex flex-col gap-2.5">
               {!done ? (
                 <button type="button" className={primary} onClick={() => act(logAt()!)}>
-                  {isDose ? <Check aria-hidden className="size-6" strokeWidth={2.6} /> : <Utensils aria-hidden className="size-6" />}
+                  {isDose ? <CheckIcon aria-hidden className="size-6" weight="bold" /> : <ForkKnifeIcon aria-hidden className="size-6" />}
                   {isDose ? "Taken now" : "Eating now"}
                 </button>
               ) : null}
@@ -103,30 +103,30 @@ export function ItemSheet({ row, tz, now, run, onClose }: { row: TimelineRow | n
                     {done ? `${verb} at` : isDose ? "Taken at" : "Ate at"}
                     <input type="time" value={time} onChange={(e) => setTime(e.target.value)} required autoFocus className="tnum min-h-12 rounded-[16px] border border-rule bg-paper px-4 text-base text-ink" />
                   </label>
-                  <button type="submit" className="min-h-12 rounded-full bg-ink px-5 text-base font-bold text-paper">
+                  <button type="submit" className="min-h-12 rounded-[14px] bg-ink px-5 text-base font-bold text-paper">
                     Save
                   </button>
                 </form>
               ) : (
                 <button type="button" className={btn} onClick={() => setEarlier(true)}>
-                  <Clock aria-hidden className="size-5 text-ink-soft" />
+                  <ClockIcon aria-hidden className="size-5 text-ink-soft" />
                   {done ? "Change the time" : isDose ? "Taken earlier…" : "Ate earlier…"}
                 </button>
               )}
 
               {isDose && !done && r.state !== "skipped" ? (
                 <button type="button" className={btn} onClick={() => act({ type: "skip", ruleId: r.ruleId!, occurrence: r.occurrence! })}>
-                  <SkipForward aria-hidden className="size-5 text-ink-soft" /> Skip this one
+                  <SkipForwardIcon aria-hidden className="size-5 text-ink-soft" /> Skip this one
                 </button>
               ) : null}
               {mainMeal === "breakfast" && !done && r.state !== "skipped" ? (
                 <button type="button" className={btn} onClick={() => act({ type: "skipBreakfast" })}>
-                  <SkipForward aria-hidden className="size-5 text-ink-soft" /> Skipping breakfast today
+                  <SkipForwardIcon aria-hidden className="size-5 text-ink-soft" /> Skipping breakfast today
                 </button>
               ) : null}
               {reset && (done || (r.state === "skipped" && !r.autoSkipped) || (mainMeal === "breakfast" && r.state === "skipped")) ? (
                 <button type="button" className={btn} onClick={() => act(reset)}>
-                  <RotateCcw aria-hidden className="size-5 text-ink-soft" />
+                  <ArrowCounterClockwiseIcon aria-hidden className="size-5 text-ink-soft" />
                   {done ? (isDose ? "Mark as not taken" : "Mark as not eaten") : "Undo skip"}
                 </button>
               ) : null}
