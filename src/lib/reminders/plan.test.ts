@@ -74,3 +74,51 @@ describe("desiredReminders", () => {
     expect(rows.some((r) => r.payload.itemKey === "caltrate-after-lunch#1")).toBe(false);
   });
 });
+
+describe("sugar check reminders", () => {
+  const T = { fastingMax: 95, postMealMax: 140, aboveBand: 20, lowAlert: 60, checkAfterMin: 60 };
+  const lunchAt = at(TUE, "12:42");
+  const diary = (readings: { kind: "after_lunch" | "fasting"; at: Date }[] = []) => ({
+    careDate: TUE,
+    meals: [{ id: "m-lunch", careDate: TUE, type: "lunch" as const, eatenAt: lunchAt, food: "Rice, sinigang" }],
+    readings: readings.map((r, i) => ({ id: `g${i}`, careDate: TUE, kind: r.kind, valueMgdl: 120, measuredAt: r.at, mealLogId: null, notes: null })),
+  });
+  const plan = (d: ReturnType<typeof diary> | null, now = at(TUE, "12:45"), checkAfterMin = 60) => {
+    const input = makeInput({ ...lunch(), now });
+    return desiredReminders(input, buildDaySchedule(input), people, now, { sugar: d ? { diary: d, targets: { ...T, checkAfterMin } } : null }).filter(
+      (r) => r.kind === "sugar_check",
+    );
+  };
+
+  it("pushes to both of them an hour after lunch, push only, no nag or escalation", () => {
+    const rows = plan(diary());
+    expect(rows.map((r) => `${r.recipientId}:${r.channel}`).sort()).toEqual(["ag:push", "wife:push"]);
+    expect(rows[0]!.dueAt).toEqual(at(TUE, "13:42"));
+    expect(rows[0]!.payload).toMatchObject({ title: "Time for a sugar check", body: "After lunch. Tap to log the reading.", url: "/", actionable: false, itemKey: "sugar:lunch" });
+    expect(rows[0]!.dedupeKey.startsWith(`${TUE}|sugar:lunch|sugar_check|`)).toBe(true);
+  });
+  it("is deduped: the same plan twice gives the same keys", () => {
+    expect(plan(diary()).map((r) => r.dedupeKey)).toEqual(plan(diary(), at(TUE, "12:50")).map((r) => r.dedupeKey));
+  });
+  it("a reading after lunch cancels it (no longer wanted)", () => {
+    expect(plan(diary([{ kind: "after_lunch", at: at(TUE, "13:40") }]))).toEqual([]);
+  });
+  it("follows check_after_minutes", () => {
+    expect(plan(diary(), at(TUE, "12:45"), 90)[0]!.dueAt).toEqual(at(TUE, "14:12"));
+  });
+  it("nothing when the sugar diary is off, and no push for the fasting prompt", () => {
+    expect(plan(null)).toEqual([]);
+    expect(plan({ careDate: TUE, meals: [], readings: [] })).toEqual([]);
+  });
+  it("skips people with push turned off", () => {
+    const input = makeInput({ ...lunch(), now: at(TUE, "12:45") });
+    const rows = desiredReminders(input, buildDaySchedule(input), [people[0]!, { ...people[1]!, push: false }], at(TUE, "12:45"), { sugar: { diary: diary(), targets: T } });
+    expect(rows.filter((r) => r.kind === "sugar_check").map((r) => r.recipientId)).toEqual(["wife"]);
+  });
+  it("leaves every other reminder unchanged", () => {
+    const input = makeInput({ ...lunch(), now: at(TUE, "12:45") });
+    const without = desiredReminders(input, buildDaySchedule(input), people, input.now);
+    const withSugar = desiredReminders(input, buildDaySchedule(input), people, input.now, { sugar: { diary: diary(), targets: T } });
+    expect(withSugar.filter((r) => r.kind !== "sugar_check")).toEqual(without);
+  });
+});

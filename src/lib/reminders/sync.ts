@@ -19,7 +19,8 @@ export async function householdRecipients(admin: Admin, householdId: string): Pr
 // and inserts new ones. Idempotent: dedupe_key is unique.
 export async function syncReminders(admin: Admin, householdId: string, day: LoadedDay, now: Date) {
   const recipients = await householdRecipients(admin, householdId);
-  const desired = desiredReminders(day.input, day.schedule, recipients, now, { emailEnabled: emailEnabled() });
+  const sugar = day.settings.sugar.enabled ? { diary: day.diary, targets: day.settings.sugar } : null;
+  const desired = desiredReminders(day.input, day.schedule, recipients, now, { emailEnabled: emailEnabled(), sugar });
   const want = new Map(desired.map((d) => [d.dedupeKey, d]));
 
   const { data: existing, error } = await admin

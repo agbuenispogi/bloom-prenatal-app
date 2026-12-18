@@ -1,6 +1,7 @@
 // Turns one care day's schedule into the exact set of reminder rows that should exist right now. Pure.
 // Syncing (sync.ts) then cancels unsent rows that are no longer wanted and inserts the missing ones,
 // so logging, snoozing or skipping a dose automatically withdraws its pending nags.
+import { dueChecks, KIND_LABEL, type DiaryDay, type GlucoseTargets } from "@/lib/glucose";
 import { servingWords } from "@/lib/servings-words";
 import {
   formatClock,
@@ -28,8 +29,48 @@ export interface ReminderPayload {
   actionable: boolean;      // push shows Taken / Snooze
 }
 
-export interface DesiredReminder extends PlannedReminder {
+export interface DesiredReminder extends Omit<PlannedReminder, "kind"> {
+  kind: PlannedReminder["kind"] | "sugar_check";
   payload: ReminderPayload;
+}
+
+// Blood sugar: one push to both of them `checkAfterMin` after each eaten main meal that has no reading yet.
+// No nag and no escalation. Saving the reading removes the check, so sync cancels the reminder.
+export function sugarCheckReminders(
+  careDate: string,
+  diary: DiaryDay,
+  targets: GlucoseTargets,
+  recipients: Recipient[],
+  tz: string,
+  now: Date,
+): DesiredReminder[] {
+  const out: DesiredReminder[] = [];
+  for (const c of dueChecks(diary, diary.meals, diary.readings, targets, now)) {
+    if (!c.dueAt || !c.meal) continue; // the fasting prompt is shown in the app only
+    const itemKey = `sugar:${c.meal}`;
+    const dueLabel = formatClock(c.dueAt, tz);
+    for (const r of recipients) {
+      if (!r.push) continue;
+      out.push({
+        kind: "sugar_check",
+        recipientId: r.id,
+        channel: "push",
+        dueAt: c.dueAt,
+        dedupeKey: `${careDate}|${itemKey}|sugar_check|${r.id}|push|${c.dueAt.toISOString()}`,
+        payload: {
+          title: "Time for a sugar check",
+          body: `${KIND_LABEL[c.kind]}. Tap to log the reading.`,
+          url: "/",
+          tag: `sugar:${careDate}:${c.meal}`,
+          careDate,
+          itemKey,
+          dueLabel,
+          actionable: false,
+        },
+      });
+    }
+  }
+  return out;
 }
 
 // Reminders whose time passed more than this long ago are never (re)planned: nothing stale fires.
@@ -59,7 +100,7 @@ export function desiredReminders(
   schedule: DaySchedule,
   allRecipients: Recipient[],
   now: Date,
-  opts: { emailEnabled?: boolean } = {},
+  opts: { emailEnabled?: boolean; sugar?: { diary: DiaryDay; targets: GlucoseTargets } | null } = {},
 ): DesiredReminder[] {
   const emailEnabled = opts.emailEnabled ?? true;
   const recipients = emailEnabled ? allRecipients : allRecipients.map((r) => ({ ...r, email: false }));
@@ -107,6 +148,8 @@ export function desiredReminders(
       out.push({ ...r, payload: { title: `${a.medication.name} today?`, body: servingWords(a.medication.name, a.medication.doseLabel).drink ? "None yet today. A glass before bed counts." : "None yet today. Taking it before bed counts.", url: "/", tag: `anmum:${careDate}`, careDate, itemKey: a.rule.slug, dueLabel: formatClock(a.deadline, tz), actionable: false } });
     }
   }
+
+  if (opts.sugar) out.push(...sugarCheckReminders(careDate, opts.sugar.diary, opts.sugar.targets, allRecipients, tz, now));
 
   return out.filter((r) => r.dueAt.getTime() > now.getTime() - STALE_MS);
 }

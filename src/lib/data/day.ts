@@ -12,6 +12,7 @@ import {
 import type { Household, Profile } from "@/lib/auth/session";
 import type { Database } from "@/lib/supabase/database.types";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { DiaryDay, GlucoseKind, MealKind } from "@/lib/glucose";
 import { parseHouseholdSettings, type HouseholdSettings } from "./settings";
 
 // Works with the user client (RLS) or the admin client; every query is also scoped to the household explicitly.
@@ -27,6 +28,7 @@ export interface LoadedDay {
   settings: HouseholdSettings;
   careDayId: string | null;
   canLog: boolean;
+  diary: DiaryDay; // blood sugar diary: eaten meals with their food, and readings, on this care day
 }
 
 interface Regimen {
@@ -114,13 +116,16 @@ export async function loadDays(supabase: Client, household: Household, profile: 
   const settings = parseHouseholdSettings(household.tz, household.settings);
   // Everything in one parallel batch: logs are matched to their care day by date through the join,
   // so they don't have to wait for the care_days query first.
-  const [regimen, overrides, careDays, mealRes, doseRes] = await Promise.all([
+  const [regimen, overrides, careDays, mealRes, doseRes, readingRes] = await Promise.all([
     loadRegimen(supabase, household.id),
     supabase.from("schedule_overrides").select("*").eq("household_id", household.id).gte("date", from).lte("date", to),
     supabase.from("care_days").select("*").eq("household_id", household.id).gte("date", from).lte("date", to),
     supabase.from("meal_logs").select("*, care_days!inner(date)").eq("household_id", household.id).gte("care_days.date", from).lte("care_days.date", to),
     supabase.from("dose_logs").select("*, care_days!inner(date)").eq("household_id", household.id).gte("care_days.date", from).lte("care_days.date", to),
+    supabase.from("glucose_readings").select("*, care_days!inner(date)").eq("household_id", household.id).gte("care_days.date", from).lte("care_days.date", to),
   ]);
+  // Blood sugar readings never block the day: if they can't be read (e.g. before the migration runs), show none.
+  if (readingRes.error) console.error("glucose readings unavailable", readingRes.error);
   if (overrides.error) throw overrides.error;
   if (careDays.error) throw careDays.error;
   const strip = <T extends { care_days?: unknown }>(rows: T[]) =>
@@ -131,6 +136,7 @@ export async function loadDays(supabase: Client, household: Household, profile: 
     });
   let meals = { data: strip(mealRes.data ?? []) as Row<"meal_logs">[] };
   let doses = { data: strip(doseRes.data ?? []) as Row<"dose_logs">[] };
+  const readings = readingRes.error ? [] : (strip(readingRes.data ?? []) as Row<"glucose_readings">[]);
   if (mealRes.error || doseRes.error) {
     // Safety net: if the joined query is ever refused, fall back to the two-step lookup by care day id.
     console.error("day logs join failed, using fallback", mealRes.error ?? doseRes.error);
@@ -161,7 +167,19 @@ export async function loadDays(supabase: Client, household: Household, profile: 
       careDay ? doses.data!.filter((d) => d.care_day_id === careDay.id) : [],
       now,
     );
-    out.push({ input, schedule: buildDaySchedule(input), settings, careDayId: careDay?.id ?? null, canLog });
+    const dayMeals = careDay ? meals.data!.filter((m) => m.care_day_id === careDay.id) : [];
+    const diary: DiaryDay = {
+      careDate: day,
+      meals: dayMeals
+        .filter((m) => m.eaten_at)
+        .map((m) => ({ id: m.id, careDate: day, type: m.type as MealKind, eatenAt: new Date(m.eaten_at!), food: m.food })),
+      readings: careDay
+        ? readings
+            .filter((r) => r.care_day_id === careDay.id)
+            .map((r) => ({ id: r.id, careDate: day, kind: r.kind as GlucoseKind, valueMgdl: r.value_mgdl, measuredAt: new Date(r.measured_at), mealLogId: r.meal_log_id, notes: r.notes }))
+        : [],
+    };
+    out.push({ input, schedule: buildDaySchedule(input), settings, careDayId: careDay?.id ?? null, canLog, diary });
   }
   return out; // newest first
 }
