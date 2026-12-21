@@ -138,6 +138,7 @@ export function SugarPage({
       <CellSheet
         cell={cell}
         readings={s.readings}
+        days={all}
         targets={targets}
         tz={tz}
         canLog={canLog}

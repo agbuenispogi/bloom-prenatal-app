@@ -1,6 +1,6 @@
 import type { CareDate } from "@/lib/engine";
 import { classifyReading } from "./classify";
-import { afterKind, MAIN_MEALS, type DiaryDay, type GlucoseTargets, type MainMeal, type MealEntry, type Reading, type ReadingClass } from "./types";
+import { afterKind, MAIN_MEALS, type DiaryDay, type GlucoseTargets, type MainMeal, type MealEntry, type MealKind, type Reading, type ReadingClass } from "./types";
 
 export interface WeekCell {
   reading: Reading | null;   // the latest reading of this kind that day
@@ -63,4 +63,20 @@ export function buildWeek(days: DiaryDay[], t: GlucoseTargets): WeekRow[] {
         other: d.readings.filter((r) => r.kind === "other").sort(byTime((r) => r.measuredAt)),
       };
     });
+}
+
+// The last reading of a care day, or null if she didn't check that day.
+export function lastCheckAt(careDate: CareDate, readings: Reading[]): Date | null {
+  return readings.filter((r) => r.careDate === careDate).reduce<Date | null>((m, r) => (!m || r.measuredAt > m ? r.measuredAt : m), null);
+}
+
+// What she ate after a day's last check: the food before the next morning's fasting check.
+// Empty when the day has no reading, or nothing was eaten after it.
+export function foodAfterLastCheck(careDate: CareDate, meals: MealEntry[], readings: Reading[]): { type: MealKind; food: string | null; eatenAt: Date }[] {
+  const last = lastCheckAt(careDate, readings);
+  if (!last) return [];
+  return meals
+    .filter((m) => m.careDate === careDate && m.eatenAt && m.eatenAt > last)
+    .sort(byTime((m) => m.eatenAt!))
+    .map((m) => ({ type: m.type, food: m.food, eatenAt: m.eatenAt! }));
 }

@@ -2,7 +2,8 @@
 
 import { PencilSimpleIcon, PlusIcon, XIcon } from "@phosphor-icons/react/ssr";
 import { useEffect, useId, useRef } from "react";
-import { classifyReading, KIND_LABEL, targetFor, type GlucoseKind, type GlucoseTargets, type Reading } from "@/lib/glucose";
+import { addDays } from "@/lib/engine";
+import { classifyReading, foodAfterLastCheck, KIND_LABEL, lastCheckAt, targetFor, type DiaryDay, type GlucoseKind, type GlucoseTargets, type Reading } from "@/lib/glucose";
 import { clockLabel, dayLong, MEAL_LABEL } from "./format";
 import { LOW_NOTE, statusWord, SugarMark, SugarValue } from "./sugar-mark";
 import type { CellRef } from "./week-grid";
@@ -13,6 +14,7 @@ const KIND_OF = { fasting: "fasting", breakfast: "after_breakfast", lunch: "afte
 export function CellSheet({
   cell,
   readings,
+  days,
   targets,
   tz,
   canLog,
@@ -23,6 +25,7 @@ export function CellSheet({
 }: {
   cell: CellRef | null;
   readings: Reading[];
+  days: DiaryDay[];
   targets: GlucoseTargets;
   tz: string;
   canLog: boolean;
@@ -43,6 +46,14 @@ export function CellSheet({
   const kind: GlucoseKind | null = cell ? KIND_OF[cell.column] : null;
   const mine = cell && kind ? readings.filter((r) => r.careDate === cell.row.careDate && r.kind === kind).sort((a, b) => a.measuredAt.getTime() - b.measuredAt.getTime()) : [];
   const meal = cell && cell.column !== "fasting" ? cell.row[cell.column] : null;
+  // Food after the previous day's last check is the last food before this fasting check. Snacks after
+  // this day's last check move there too, so the dinner sheet lists only what came before it.
+  const prevDate = cell ? addDays(cell.row.careDate, -1) : null;
+  const nightBefore =
+    cell?.column === "fasting" && prevDate ? foodAfterLastCheck(prevDate, days.find((d) => d.careDate === prevDate)?.meals ?? [], readings) : [];
+  const lastCheck = cell ? lastCheckAt(cell.row.careDate, readings) : null;
+  const snacks = cell ? cell.row.snacks.filter((x) => !lastCheck || x.eatenAt <= lastCheck) : [];
+  const laterSnacks = cell ? cell.row.snacks.length - snacks.length : 0;
 
   return (
     <dialog
@@ -101,6 +112,19 @@ export function CellSheet({
             Target: at or below <span className="font-mono tnum">{targetFor(kind, targets)}</span> mg/dL
           </p>
 
+          {nightBefore.length ? (
+            <section aria-label="Ate after the last check" className="flex flex-col gap-1">
+              <h3 className="text-[0.9375rem] text-ink-soft">Ate after the last check on {dayLong(prevDate!)}</h3>
+              <ul className="flex flex-col gap-1">
+                {nightBefore.map((m) => (
+                  <li key={m.eatenAt.toISOString()} className="text-base text-pretty">
+                    <span className="font-mono tnum text-ink-soft">{clockLabel(m.eatenAt, tz)}</span> {m.food ?? MEAL_LABEL[m.type]}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
           {cell.column !== "fasting" ? (
             <section aria-label="What she ate" className="flex flex-col gap-1">
               <h3 className="text-[0.9375rem] text-ink-soft">{MEAL_LABEL[cell.column]}</h3>
@@ -114,17 +138,23 @@ export function CellSheet({
             </section>
           ) : null}
 
-          {cell.row.snacks.length && cell.column === "dinner" ? (
+          {snacks.length && cell.column === "dinner" ? (
             <section aria-label="Snacks" className="flex flex-col gap-1">
               <h3 className="text-[0.9375rem] text-ink-soft">Snacks that day</h3>
               <ul className="flex flex-col gap-1">
-                {cell.row.snacks.map((s) => (
+                {snacks.map((s) => (
                   <li key={s.eatenAt.toISOString()} className="text-base text-pretty">
                     <span className="font-mono tnum text-ink-soft">{clockLabel(s.eatenAt, tz)}</span> {s.food ?? "Snack"}
                   </li>
                 ))}
               </ul>
             </section>
+          ) : null}
+
+          {laterSnacks && cell.column === "dinner" ? (
+            <p className="text-[0.9375rem] text-ink-soft">
+              {laterSnacks === 1 ? "1 snack" : `${laterSnacks} snacks`} after the last check {laterSnacks === 1 ? "shows" : "show"} with {dayLong(addDays(cell.row.careDate, 1))}&rsquo;s fasting check.
+            </p>
           ) : null}
 
           {canLog && isToday ? (

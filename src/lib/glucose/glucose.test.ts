@@ -6,6 +6,8 @@ import {
   dayLabel,
   diaryCsv,
   dueChecks,
+  foodAfterLastCheck,
+  lastCheckAt,
   groupDays,
   isAbove,
   KIND_LABEL,
@@ -188,6 +190,19 @@ describe("buildWeek", () => {
   });
   it("changing a target re-classifies the week", () => {
     expect(buildWeek(days, { ...T, postMealMax: 210 })[1]!.lunch.cls).toBe("in_range");
+  });
+});
+
+describe("foodAfterLastCheck", () => {
+  it("lists what she ate after the day's last check (the food before the next fasting check)", () => {
+    expect(lastCheckAt("2026-12-17", readings)).toEqual(at("2026-12-17 20:55"));
+    expect(foodAfterLastCheck("2026-12-17", meals, readings)).toEqual([
+      { type: "snack", food: "Lemon Puff biscuit (2 pcs), water", eatenAt: at("2026-12-18 01:20") },
+    ]);
+  });
+  it("is empty when nothing was eaten after the last check, or the day had no check", () => {
+    expect(foodAfterLastCheck("2026-12-18", meals.filter((m) => m.id !== "l18"), readings)).toEqual([]);
+    expect(foodAfterLastCheck("2026-12-16", meals, readings)).toEqual([]);
   });
 });
 
