@@ -5,6 +5,7 @@ import { HomeView } from "@/components/day/home-view";
 import { useDay } from "@/components/day/use-day";
 import { AppFrame } from "@/components/shell/app-frame";
 import type { EngineInput } from "@/lib/engine";
+import { dailyInsight } from "@/lib/glucose";
 import { DEMO_DUE_DATE, SCENARIOS, type ScenarioKey } from "@/lib/demo/scenarios";
 import { DEMO_TARGETS, DEMO_TODAY, SUGAR_SCENARIOS } from "@/lib/demo/sugar";
 import { useDemoReadings } from "../sugar/demo-sugar";
@@ -29,9 +30,10 @@ export function DemoHome({ scenario, role, alarm = false }: { scenario: Scenario
   // The sugar-due scenario shows the blood sugar diary on Today.
   const withSugar = scenario === "sugar-due";
   const today = useMemo(() => SUGAR_SCENARIOS.due.days().find((d) => d.careDate === DEMO_TODAY)!, []);
+  const insight = useMemo(() => dailyInsight(SUGAR_SCENARIOS.due.days().filter((d) => d.careDate < DEMO_TODAY), "2026-12-17", DEMO_TARGETS), []);
   const demo = useDemoReadings(withSugar ? today.readings : [], DEMO_TODAY);
   const sugar = withSugar
-    ? { targets: DEMO_TARGETS, diary: { ...today, readings: demo.readings }, recentFoods: ["Rice, sinigang, water", "Lemon Puff biscuit (2 pcs), Anmum Materna", "Fried bangus, white rice, water"], dayStart: "04:00", save: demo.save }
+    ? { targets: DEMO_TARGETS, diary: { ...today, readings: demo.readings }, recentFoods: ["Rice, sinigang, water", "Lemon Puff biscuit (2 pcs), Anmum Materna", "Fried bangus, white rice, water"], dayStart: "04:00", insight, save: demo.save }
     : null;
   return (
     <AppFrame hrefPrefix="/dev" sugar={withSugar}>

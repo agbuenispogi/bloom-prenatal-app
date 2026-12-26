@@ -4,9 +4,10 @@ import { formatInTimeZone } from "date-fns-tz";
 import { SnowflakeIcon } from "@phosphor-icons/react/ssr";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LogReadingSheet, type ReadingSheetHandle } from "@/components/sugar/log-reading-sheet";
+import { DailyInsightCard } from "@/components/sugar/daily-insight";
 import { SugarRow } from "@/components/sugar/sugar-row";
 import { useSugar, type SugarSave } from "@/components/sugar/use-sugar";
-import type { DiaryDay, GlucoseTargets, Reading } from "@/lib/glucose";
+import type { DailyInsight, DiaryDay, GlucoseTargets, Reading } from "@/lib/glucose";
 import type { DayAction, DayActionResult, HomeView as View, NextUpView, TimelineRow } from "@/lib/view/home";
 import { AlarmPrompt } from "./alarm-prompt";
 import { ItemSheet } from "./item-sheet";
@@ -20,7 +21,7 @@ import { UndoToast } from "./undo-toast";
 import type { Toast } from "./use-day";
 
 // The blood sugar diary on Today (present only when it is switched on).
-export type SugarHome = { targets: GlucoseTargets; diary: DiaryDay; recentFoods: string[]; dayStart: string; save: SugarSave };
+export type SugarHome = { targets: GlucoseTargets; diary: DiaryDay; recentFoods: string[]; dayStart: string; insight: DailyInsight | null; save: SugarSave };
 const NO_READINGS: Reading[] = [];
 const NO_SAVE: SugarSave = { log: async () => ({ ok: true }), edit: async () => ({ ok: true }), remove: async () => ({ ok: true }) };
 
@@ -170,6 +171,7 @@ export function HomeView({
               onOpen={openReading}
             />
           ) : null}
+          {sugar?.insight ? <DailyInsightCard insight={sugar.insight} /> : null}
         </div>
         <TodayPage
           foods={todayFoods}

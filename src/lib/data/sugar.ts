@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { addDays, careDateOf, type CareDate } from "@/lib/engine";
 import type { Household } from "@/lib/auth/session";
-import type { DiaryDay, GlucoseKind, MealEntry, MealKind, Reading } from "@/lib/glucose";
+import { dailyInsight, type DailyInsight, type DiaryDay, type GlucoseKind, type MealEntry, type MealKind, type Reading } from "@/lib/glucose";
 import type { Database } from "@/lib/supabase/database.types";
 import type { HouseholdSettings } from "./settings";
 
@@ -65,3 +65,15 @@ export async function loadDiary(supabase: Client, household: Household, settings
 }
 
 export const todayOf = (household: Household, settings: HouseholdSettings, now: Date) => careDateOf(now, household.tz, settings.engine.careDayStarts);
+
+// The daily summary on Today: the 7 finished care days before `today`. Extra, so a failure hides the card
+// and never breaks Today.
+export async function loadInsight(supabase: Client, household: Household, settings: HouseholdSettings, today: CareDate): Promise<DailyInsight | null> {
+  const yesterday = addDays(today, -1);
+  try {
+    return dailyInsight(await loadDiary(supabase, household, settings, addDays(today, -7), yesterday), yesterday, settings.sugar);
+  } catch (e) {
+    console.error("daily sugar summary unavailable", e);
+    return null;
+  }
+}

@@ -3,6 +3,7 @@ import {
   buildWeek,
   CLASS_LABEL,
   classifyReading,
+  dailyInsight,
   dayLabel,
   diaryCsv,
   dueChecks,
@@ -17,6 +18,7 @@ import {
   summarize,
   sugarDayLine,
   targetFor,
+  watchItems,
   type GlucoseTargets,
   type MealEntry,
   type Reading,
@@ -203,6 +205,33 @@ describe("foodAfterLastCheck", () => {
   it("is empty when nothing was eaten after the last check, or the day had no check", () => {
     expect(foodAfterLastCheck("2026-12-18", meals.filter((m) => m.id !== "l18"), readings)).toEqual([]);
     expect(foodAfterLastCheck("2026-12-16", meals, readings)).toEqual([]);
+  });
+});
+
+describe("watchItems", () => {
+  it("picks out starchy and sweet items, not sugar-free ones or Anmum", () => {
+    expect(watchItems("water, brown rice, ice lemon tea, brocoli, sweet and sour fish")).toEqual(["brown rice", "ice lemon tea", "sweet and sour fish"]);
+    expect(watchItems("coke zero, pepsi black no sugar, low sugar bread, salmon")).toEqual([]);
+    expect(watchItems("Lemon Puff biscuit (2 pcs) and Anmum Materna, anmum materna")).toEqual(["Lemon Puff biscuit (2 pcs)"]);
+    expect(watchItems("sinigang (baboy, rice, okra)")).toEqual(["sinigang (baboy, rice, okra)"]);
+  });
+});
+
+describe("dailyInsight", () => {
+  const past = days.filter((d) => d.careDate === "2026-12-17");
+  it("sums up yesterday and names the food behind high and in-range meals", () => {
+    const i = dailyInsight(past, "2026-12-17", T)!;
+    expect(i.yesterday).toMatchObject({ count: 2, inRange: 1, low: 0, highest: { value: 205, kind: "after_lunch" } });
+    expect(i.high).toMatchObject([{ value: 205, day: "Thu 17", meal: "lunch", watch: ["rice", "fries"] }]);
+    expect(i.good).toMatchObject([{ value: 128, meal: "dinner" }]);
+  });
+  it("doesn't call a meal good from a check taken long after it", () => {
+    const late = past.map((d) => ({ ...d, readings: d.readings.map((r) => (r.id === "r2" ? { ...r, measuredAt: at("2026-12-17 21:50") } : r)) }));
+    expect(dailyInsight(late, "2026-12-17", T)!.good).toEqual([]);
+  });
+  it("still shows the week when yesterday has no checks, and nothing with no readings at all", () => {
+    expect(dailyInsight(past, "2026-12-18", T)!.yesterday).toMatchObject({ count: 0, highest: null });
+    expect(dailyInsight(past.map((d) => ({ ...d, readings: [] })), "2026-12-17", T)).toBeNull();
   });
 });
 

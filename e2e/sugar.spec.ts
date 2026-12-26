@@ -121,3 +121,13 @@ test("the Sugar tab sits between History and Settings", async ({ page }) => {
   await page.goto("/dev/sugar?s=week", { waitUntil: "networkidle" });
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link")).toHaveText(["Today", "History", "Sugar", "Settings"]);
 });
+
+test("Today shows the daily sugar summary, to her and to her caregiver", async ({ page }) => {
+  for (const role of ["patient", "caregiver"]) {
+    await page.goto(`/dev/home?s=sugar-due&role=${role}`, { waitUntil: "networkidle" });
+    const card = page.getByRole("region", { name: "Your daily sugar summary" });
+    await expect(card).toContainText("1 of 2 checks within target. Highest: 205 after lunch.");
+    await expect(card).toContainText("Go easy on these");
+    await expect(card).toContainText("Check with your OB before changing your diet.");
+  }
+});
